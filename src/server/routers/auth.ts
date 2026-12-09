@@ -11,6 +11,7 @@ import {
   consumeVerificationCode,
   createVerificationCode,
   hashPassword,
+  emailSenderInfo,
   isEmailDeliveryConfigured,
   rateLimit,
   sendCodeEmail,
@@ -29,10 +30,35 @@ import { createTRPCRouter, protectedProcedure, publicProcedure } from '../trpc'
  * inscription restait bloquée pour toujours sur « nous vous avons envoyé un
  * code » alors que rien n'arrivait dans la boîte mail.
  */
-type Delivery = 'email' | 'on-screen'
+/** Pourquoi un code n'est pas arrivé par e-mail — expliqué tel quel à l'utilisateur. */
+type Delivery = 'email' | 'not-configured' | 'provider-error'
 
-function fallbackCode(code: string, delivered: boolean): string | undefined {
-  return delivered ? undefined : code
+/**
+ * Décide si le code doit être affiché, et avec quelle explication.
+ * On ne renvoie JAMAIS « e-mail envoyé » quand rien n'est parti : c'est ce qui
+ * laissait l'utilisateur attendre un message qui n'existait pas.
+ */
+function resolveCodeDelivery(
+  code: string,
+  sent: { delivered: boolean; reason?: string; error?: string },
+): { delivery: Delivery; fallbackCode?: string; notice?: string } {
+  if (sent.delivered) return { delivery: 'email' }
+  if (sent.reason === 'not_configured') {
+    return {
+      delivery: 'not-configured',
+      fallbackCode: code,
+      notice: 'Aucun service e-mail n’est branché sur Plan B : votre code est affiché ci-dessous.',
+    }
+  }
+  const detail = sent.error ?? ''
+  const domainIssue = /domain|not verified|from|resend\.dev|testing|403|401/i.test(detail)
+  return {
+    delivery: 'provider-error',
+    fallbackCode: code,
+    notice: domainIssue
+      ? 'Le service e-mail a refusé l’envoi (domaine expéditeur non vérifié). Votre code est affiché ci-dessous.'
+      : 'L’envoi de l’e-mail a échoué. Votre code est affiché ci-dessous.',
+  }
 }
 
 export const authRouter = createTRPCRouter({
@@ -69,13 +95,10 @@ export const authRouter = createTRPCRouter({
 
     const { code } = await createVerificationCode(user.email, 'EMAIL_VERIFICATION', user.id)
     const sent = await sendCodeEmail(user.email, code, 'Votre code de vérification Plan B')
-    const delivery: Delivery = sent.delivered ? 'email' : 'on-screen'
-
     return {
       userId: user.id,
       email: user.email,
-      delivery,
-      fallbackCode: fallbackCode(code, sent.delivered),
+      ...resolveCodeDelivery(code, sent),
       alreadyLoggedIn: !!ctx.user,
     }
   }),
@@ -85,7 +108,12 @@ export const authRouter = createTRPCRouter({
     const user = await prisma.user.findUnique({ where: { email: input.email } })
     if (!user) {
       // Anti-énumération : on répond OK même si l'email n'existe pas
-      return { sent: true as const, delivery: 'email' as Delivery, fallbackCode: undefined }
+      return {
+        sent: true as const,
+        delivery: 'email' as Delivery,
+        fallbackCode: undefined,
+        notice: undefined,
+      }
     }
     const limit = rateLimit(`resend:${user.id}`, 5, 15 * 60 * 1000)
     if (!limit.ok) {
@@ -96,18 +124,20 @@ export const authRouter = createTRPCRouter({
     }
     const { code } = await createVerificationCode(user.email, 'EMAIL_VERIFICATION', user.id)
     const sent = await sendCodeEmail(user.email, code, 'Votre code de vérification Plan B')
-    const delivery: Delivery = sent.delivered ? 'email' : 'on-screen'
-    return {
-      sent: true as const,
-      delivery,
-      fallbackCode: fallbackCode(code, sent.delivered),
-    }
+    return { sent: true as const, ...resolveCodeDelivery(code, sent) }
   }),
 
   /** Le service e-mail est-il configuré ? (l'UI adapte son message) */
-  deliveryStatus: publicProcedure.query(() => ({
-    email: isEmailDeliveryConfigured(),
-  })),
+  deliveryStatus: publicProcedure.query(() => {
+    const { from, testSender } = emailSenderInfo()
+    return {
+      email: isEmailDeliveryConfigured(),
+      /** Adresse d'expédition (non secrète) — utile pour diagnostiquer Resend. */
+      from,
+      /** true = domaine de test Resend : l'envoi ne part que vers votre propre compte. */
+      testSender,
+    }
+  }),
 
   /** Étape 2 : vérification du code email → session ouverte. */
   verifyEmail: publicProcedure.input(verifyCodeSchema).mutation(async ({ input }) => {
@@ -153,7 +183,12 @@ export const authRouter = createTRPCRouter({
       const { code } = await createVerificationCode(input.target, 'PHONE_VERIFICATION', ctx.user.id)
       // SMS non branché (Twilio = payant) : le code est affiché dans l'interface.
       console.log(`[dev] Code SMS pour ${input.target} : ${code}`)
-      return { sent: true, delivery: 'on-screen' as Delivery, fallbackCode: code }
+      return {
+        sent: true,
+        delivery: 'not-configured' as Delivery,
+        fallbackCode: code,
+        notice: 'L’envoi de SMS n’est pas activé : votre code est affiché ci-dessous.',
+      }
     }),
 
   /** Connexion email + mot de passe. */
@@ -240,15 +275,19 @@ export const authRouter = createTRPCRouter({
     const user = await prisma.user.findUnique({ where: { email: input.email } })
     // Anti-énumération : réponse identique (et sans code) si l'email est inconnu.
     if (!user)
-      return { sent: true as const, delivery: 'email' as Delivery, fallbackCode: undefined }
+      return {
+        sent: true as const,
+        delivery: 'email' as Delivery,
+        fallbackCode: undefined,
+        notice: undefined,
+      }
     const { code } = await createVerificationCode(user.email, 'PASSWORD_RESET', user.id)
     const sent = await sendCodeEmail(
       user.email,
       code,
       'Réinitialisation de votre mot de passe Plan B',
     )
-    const delivery: Delivery = sent.delivered ? 'email' : 'on-screen'
-    return { sent: true as const, delivery, fallbackCode: fallbackCode(code, sent.delivered) }
+    return { sent: true as const, ...resolveCodeDelivery(code, sent) }
   }),
 
   /** Réinitialisation avec code + nouveau mot de passe. */

@@ -147,12 +147,14 @@ function SocialProvidersCard() {
         })}
 
         <div className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-semibold">E-mail (codes à 6 chiffres)</p>
             <p className="mt-0.5 text-[11px] text-fg-muted">
               {delivery?.email
-                ? 'Les codes partent par e-mail.'
-                : 'Resend n’est pas configuré : le code s’affiche dans la page de vérification.'}
+                ? delivery.testSender
+                  ? `Envoi depuis ${delivery.from} — adresse de TEST : Resend ne livre qu’à l’adresse du compte Resend. Vérifiez un domaine pour envoyer à tous.`
+                  : 'Les codes partent par e-mail depuis votre domaine vérifié.'
+                : 'Resend n’est pas configuré : le code s’affiche directement dans la page de vérification (aucun blocage).'}
             </p>
           </div>
           <span

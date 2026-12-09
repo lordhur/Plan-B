@@ -41,12 +41,15 @@ function RegisterForm() {
       // pas pu être envoyé (service non configuré), le code est transmis à la
       // page pour être affiché à l'écran ; sinon on annonce l'envoi.
       if (res.fallbackCode) {
-        toast.info('Compte créé !', 'Le code de vérification est affiché à l’écran.')
+        toast.info('Compte créé !', res.notice ?? 'Le code de vérification est affiché à l’écran.')
       } else {
         toast.success('Compte créé !', `Code envoyé à ${res.email}`)
       }
       const params = new URLSearchParams({ email: res.email })
-      if (res.fallbackCode) params.set('code', res.fallbackCode)
+      if (res.fallbackCode) {
+        params.set('code', res.fallbackCode)
+        if (res.notice) params.set('notice', res.notice)
+      }
       router.push(`/verify?${params.toString()}`)
     },
     onError: (err) => toast.error('Inscription impossible', err.message),

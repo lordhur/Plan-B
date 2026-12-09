@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, Copy, Loader2, MailCheck, RefreshCw } from 'lucide-react'
+import { Check, Copy, Loader2, MailCheck, RefreshCw, Send, WifiOff } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
@@ -11,22 +11,30 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-/** VÉRIFICATION EMAIL — saisie du code à 6 chiffres. */
+/**
+ * VÉRIFICATION EMAIL — saisie du code à 6 chiffres.
+ *
+ * L'e-mail n'arrive pas ? On ne laisse JAMAIS l'utilisateur devant une page qui
+ * attend un message qui n'existe pas : la page lit `auth.deliveryStatus()` et,
+ * si l'envoi n'est pas opérationnel, elle explique pourquoi et affiche le code.
+ */
 function VerifyForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const emailParam = searchParams.get('email') ?? ''
   const codeParam = searchParams.get('code') ?? ''
+  const noticeParam = searchParams.get('notice') ?? ''
 
   const { data: me, isLoading: meLoading } = trpc.auth.me.useQuery(undefined, { retry: false })
   const { data: delivery } = trpc.auth.deliveryStatus.useQuery(undefined, {
     retry: false,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
   })
   const [email, setEmail] = useState(emailParam)
   const [code, setCode] = useState(codeParam)
-  // Code affiché à l'écran : uniquement si l'e-mail n'a pas pu partir.
+  // Code affiché à l'écran : uniquement s'il n'a pas pu partir par e-mail.
   const [shownCode, setShownCode] = useState(codeParam || null)
+  const [notice, setNotice] = useState<string | null>(noticeParam || null)
   const [copied, setCopied] = useState(false)
   const utils = trpc.useUtils()
 
@@ -47,14 +55,15 @@ function VerifyForm() {
   const resend = trpc.auth.resendCode.useMutation({
     onSuccess: (res) => {
       if (res.fallbackCode) {
-        // Aucun e-mail n'est parti : on montre le code, sinon la vérification
-        // serait impossible.
+        // Aucun e-mail n'est parti : on montre le code et la raison exacte.
         setShownCode(res.fallbackCode)
         setCode(res.fallbackCode)
-        toast.info('Nouveau code généré', 'Il est affiché ci-dessous (e-mail non configuré).')
+        setNotice(res.notice ?? null)
+        toast.info('Nouveau code généré', res.notice ?? 'Il est affiché ci-dessous.')
       } else {
         setShownCode(null)
-        toast.success('Code renvoyé par email', `Consultez la boîte ${email}.`)
+        setNotice(null)
+        toast.success('Code renvoyé par email', `Consultez la boîte ${email} (et les spams).`)
       }
     },
     onError: (err) => toast.error(err.message),
@@ -78,6 +87,10 @@ function VerifyForm() {
 
   if (meLoading) return null
 
+  // L'envoi d'e-mails est-il opérationnel ?
+  const emailReady = Boolean(delivery?.email)
+  const testSender = Boolean(delivery?.testSender)
+
   return (
     <Card>
       <CardHeader>
@@ -90,23 +103,43 @@ function VerifyForm() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Aucun service e-mail configuré : on le dit clairement et on affiche le code. */}
-        {delivery && !delivery.email && (
+        {/* 1. Aucun service e-mail configuré */}
+        {delivery && !emailReady && (
           <div
             role="status"
             className="rounded-xl border border-warning-500/40 bg-warning-50 px-3.5 py-3 text-sm dark:bg-warning-500/10"
           >
-            <p className="font-semibold text-warning-700 dark:text-warning-400">
-              Le service d’envoi d’e-mails n’est pas encore activé sur Plan B.
+            <p className="flex items-center gap-1.5 font-semibold text-warning-700 dark:text-warning-400">
+              <WifiOff className="h-4 w-4 shrink-0" aria-hidden />
+              Aucun e-mail ne peut être envoyé pour l’instant
             </p>
             <p className="mt-1 text-xs text-fg-muted">
-              Votre code s’affiche directement ici (et dans les journaux du serveur). Pour recevoir
-              les prochains codes par e-mail, ajoutez une clé <code>RESEND_API_KEY</code> dans les
-              variables d’environnement Vercel — c’est gratuit jusqu’à 100 e-mails par jour.
+              Le service d’envoi (Resend) n’est pas configuré sur Plan B. Votre code s’affiche donc
+              directement ici : cliquez sur « Renvoyer un code » juste en dessous.
             </p>
           </div>
         )}
 
+        {/* 2. Service configuré mais expéditeur de test (Resend n'envoie qu'à votre propre adresse) */}
+        {delivery && emailReady && testSender && (
+          <div
+            role="status"
+            className="rounded-xl border border-warning-500/40 bg-warning-50 px-3.5 py-3 text-sm dark:bg-warning-500/10"
+          >
+            <p className="flex items-center gap-1.5 font-semibold text-warning-700 dark:text-warning-400">
+              <Send className="h-4 w-4 shrink-0" aria-hidden />
+              Adresse d’expédition de test
+            </p>
+            <p className="mt-1 text-xs text-fg-muted">
+              Plan B envoie depuis <code className="text-[11px]">{delivery.from}</code>. Tant que
+              votre domaine n’est pas vérifié chez Resend, les e-mails ne partent QUE vers l’adresse
+              du compte Resend. Si vous ne recevez rien, utilisez « Renvoyer un code » : il
+              s’affichera ici.
+            </p>
+          </div>
+        )}
+
+        {/* 3. Le code, quand il n'a pas pu partir */}
         {shownCode && (
           <div
             role="status"
@@ -127,6 +160,7 @@ function VerifyForm() {
                 </>
               )}
             </Button>
+            {notice && <p className="mt-1 text-[11px] text-fg-muted">{notice}</p>}
           </div>
         )}
 
@@ -170,12 +204,13 @@ function VerifyForm() {
         </Button>
 
         <Button
-          variant="ghost"
+          variant={emailReady ? 'ghost' : 'secondary'}
           className="w-full"
           disabled={resend.isPending || !email}
           onClick={() => resend.mutate({ email })}
         >
-          <RefreshCw className="h-4 w-4" aria-hidden /> Renvoyer un code
+          <RefreshCw className="h-4 w-4" aria-hidden />
+          {emailReady ? 'Renvoyer un code' : 'Générer mon code à l’écran'}
         </Button>
 
         <p className="text-center text-sm text-fg-muted">

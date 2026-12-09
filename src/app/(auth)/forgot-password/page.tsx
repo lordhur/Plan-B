@@ -26,7 +26,10 @@ export default function ForgotPasswordPage() {
       setStep('reset')
       if (res.fallbackCode) {
         setCode(res.fallbackCode)
-        toast.info('Code généré', `E-mail non configuré — votre code : ${res.fallbackCode}`)
+        toast.info(
+          'Code généré',
+          res.notice ?? `Votre code de réinitialisation : ${res.fallbackCode}`,
+        )
       } else {
         toast.success('Si ce compte existe, un code vient d’être envoyé par email.')
       }
