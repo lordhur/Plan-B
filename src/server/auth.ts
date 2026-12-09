@@ -211,6 +211,17 @@ export function isEmailDeliveryConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY)
 }
 
+/**
+ * Détail exploitable pour l'écran Paramètres : l'expéditeur est-il un domaine
+ * vérifié, ou l'adresse de test Resend (qui n'envoie QU'À votre propre compte) ?
+ */
+export function emailSenderInfo(): { from: string; testSender: boolean } {
+  const from = process.env.EMAIL_FROM ?? 'PlanB <onboarding@resend.dev>'
+  const testSender =
+    /@(resend\.dev|onboarding@resend\.dev)/i.test(from) || /resend\.dev/i.test(from)
+  return { from, testSender }
+}
+
 export interface EmailDelivery {
   /** true = l'e-mail est parti ; false = aucun envoi possible (voir `error`). */
   delivered: boolean
