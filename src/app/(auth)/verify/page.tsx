@@ -3,7 +3,7 @@
 import { Check, Copy, Loader2, MailCheck, RefreshCw, Send, WifiOff } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { trpc } from '@/lib/trpc'
 import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
@@ -12,11 +12,20 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 /**
+ * Clé de session : un seul envoi automatique par adresse et par onglet —
+ * un rafraîchissement ne spamme ni Resend (quota 100/jour) ni la boîte mail.
+ */
+function autoSendKey(email: string) {
+  return `planb_verify_sent:${email.trim().toLowerCase()}`
+}
+
+/**
  * VÉRIFICATION EMAIL — saisie du code à 6 chiffres.
  *
- * L'e-mail n'arrive pas ? On ne laisse JAMAIS l'utilisateur devant une page qui
- * attend un message qui n'existe pas : la page lit `auth.deliveryStatus()` et,
- * si l'envoi n'est pas opérationnel, elle explique pourquoi et affiche le code.
+ * Le code part AUTOMATIQUEMENT à l'arrivée sur la page (une seule fois par
+ * session) : l'utilisateur n'a plus à cliquer sur « Renvoyer ». Si l'e-mail
+ * n'arrive pas, la page lit `auth.deliveryStatus()` et, quand l'envoi n'est
+ * pas opérationnel, elle explique pourquoi et affiche le code.
  */
 function VerifyForm() {
   const router = useRouter()
@@ -37,6 +46,8 @@ function VerifyForm() {
   const [notice, setNotice] = useState<string | null>(noticeParam || null)
   const [copied, setCopied] = useState(false)
   const utils = trpc.useUtils()
+  const autoSendRef = useRef(false) // double montée React → un seul appel
+  const wasAutoRef = useRef(false) // dernier envoi déclenché à l'arrivée ?
 
   useEffect(() => {
     if (!emailParam && me?.email) setEmail(me.email)
@@ -63,11 +74,45 @@ function VerifyForm() {
       } else {
         setShownCode(null)
         setNotice(null)
-        toast.success('Code renvoyé par email', `Consultez la boîte ${email} (et les spams).`)
+        toast.success(
+          wasAutoRef.current ? 'Code envoyé à votre adresse' : 'Code renvoyé par email',
+          `Consultez la boîte ${email} (et les spams).`,
+        )
       }
     },
-    onError: (err) => toast.error(err.message),
+    onError: (err) => {
+      // Hors quota : on libère la session pour qu'un rafraîchissement
+      // réessaie l'envoi automatique. En quota atteint, on garde le verrou
+      // (réessayer ne ferait qu'empiler les erreurs).
+      const rateLimited = err.data?.code === 'TOO_MANY_REQUESTS'
+      if (!rateLimited && wasAutoRef.current && email) {
+        try {
+          sessionStorage.removeItem(autoSendKey(email))
+        } catch {
+          /* stockage indisponible : le garde-fou de page suffit */
+        }
+      }
+      toast.error(err.message)
+    },
   })
+
+  // ARRIVÉE SUR LA PAGE : le code part tout seul (une fois par session et
+  // par adresse). C'est ce chemin — resendCode — qui a fait ses preuves ;
+  // l'inscription ne l'envoie plus de son côté pour n'avoir qu'un seul envoi.
+  useEffect(() => {
+    if (autoSendRef.current) return
+    if (!email || codeParam) return // code déjà transmis dans l'URL : affiché
+    if (meLoading || me?.emailVerified) return
+    try {
+      if (sessionStorage.getItem(autoSendKey(email))) return
+      sessionStorage.setItem(autoSendKey(email), '1')
+    } catch {
+      /* pas de sessionStorage : le garde-fou ref suffit */
+    }
+    autoSendRef.current = true
+    wasAutoRef.current = true
+    resend.mutate({ email })
+  }, [email, codeParam, meLoading, me, resend])
 
   // Déjà vérifié → accueil
   useEffect(() => {
@@ -103,6 +148,17 @@ function VerifyForm() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Envoi en cours (arrivée automatique ou bouton « Renvoyer ») */}
+        {resend.isPending && (
+          <p
+            role="status"
+            className="flex items-center justify-center gap-1.5 text-center text-xs text-fg-muted"
+          >
+            <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
+            Envoi du code à {email || 'votre adresse'}…
+          </p>
+        )}
+
         {/* 1. Aucun service e-mail configuré */}
         {delivery && !emailReady && (
           <div
@@ -115,7 +171,7 @@ function VerifyForm() {
             </p>
             <p className="mt-1 text-xs text-fg-muted">
               Le service d’envoi (Resend) n’est pas configuré sur Plan B. Votre code s’affiche donc
-              directement ici : cliquez sur « Renvoyer un code » juste en dessous.
+              directement ici, généré automatiquement à l’arrivée sur cette page.
             </p>
           </div>
         )}
@@ -207,7 +263,10 @@ function VerifyForm() {
           variant={emailReady ? 'ghost' : 'secondary'}
           className="w-full"
           disabled={resend.isPending || !email}
-          onClick={() => resend.mutate({ email })}
+          onClick={() => {
+            wasAutoRef.current = false
+            resend.mutate({ email })
+          }}
         >
           <RefreshCw className="h-4 w-4" aria-hidden />
           {emailReady ? 'Renvoyer un code' : 'Générer mon code à l’écran'}
