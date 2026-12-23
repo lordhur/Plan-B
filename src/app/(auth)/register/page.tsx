@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { registerSchema, type RegisterInput } from '@/lib/validators'
+import { markCodeJustSent } from '@/lib/verifyAutoSend'
 import { GENDER_LABELS } from '@/lib/constants'
 import { trpc } from '@/lib/trpc'
 import { toast } from '@/components/ui/toast'
@@ -37,9 +38,21 @@ function RegisterForm() {
 
   const registerMutation = trpc.auth.register.useMutation({
     onSuccess: (res) => {
-      // Compte créé : la page /verify envoie le code dès son arrivée — un
-      // seul envoi, déclenché pile quand l'utilisateur arrive dessus.
-      toast.success('Compte créé !', `Ouvrez votre boîte mail : le code part vers ${res.email}.`)
+      // Si le serveur a déjà envoyé le code, on le marque : /verify ne le
+      // renverra pas (un second e-mail invaliderait le premier).
+      if (res.codeSentAt) markCodeJustSent(res.email)
+      if (res.existing) {
+        toast.info(
+          'Compte déjà créé',
+          res.codeSentAt
+            ? `Un code de vérification part vers ${res.email}.`
+            : 'Votre code vous attend à l’étape suivante.',
+        )
+      } else if (res.codeSentAt) {
+        toast.success('Compte créé !', `Code envoyé à ${res.email}.`)
+      } else {
+        toast.success('Compte créé !', 'Le code part vers votre boîte mail à l’étape suivante.')
+      }
       const params = new URLSearchParams({ email: res.email })
       router.push(`/verify?${params.toString()}`)
     },
