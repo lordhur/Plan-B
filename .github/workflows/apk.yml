@@ -1,0 +1,71 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'capacitor.config.json'
+      - 'www/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Java (Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Projet Android (Capacitor)
+        run: npx cap add android
+
+      - name: Icônes de l'application
+        run: |
+          mkdir -p resources
+          cp public/icons/icon-512.png resources/icon.png
+          npx @capacitor/assets generate
+
+      - name: Compilation de l'APK (debug)
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Préparer l'artefact
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk PlanB-debug.apk
+
+      - name: Téléverser l'artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlanB-debug-apk
+          path: PlanB-debug.apk
+
+      - name: Publier sur la release « apk-latest »
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest PlanB-debug.apk --clobber
+          else
+            gh release create apk-latest PlanB-debug.apk \
+              --title "Plan B — APK de test" \
+              --notes "APK de debug généré automatiquement. Il ouvre https://www.planbapp.net en WebView (application web empaquetée)."
+          fi

@@ -30,3 +30,7 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 data/uploads
+
+# Capacitor (généré à la volée — jamais commité)
+/android/
+/resources/
