@@ -61,13 +61,32 @@ function resolveCodeDelivery(
   }
 }
 
+/**
+ * Génère et envoie un code de vérification e-mail.
+ * Retourne l'horodatage (ms) si l'e-mail est parti, undefined sinon —
+ * jamais d'exception : un souci de service e-mail ne doit jamais casser
+ * ni l'inscription ni la connexion (la page /verify reste le filet de
+ * sécurité, elle renverra le code si celui-ci n'est pas parti).
+ */
+async function issueEmailVerification(email: string, userId: string): Promise<number | undefined> {
+  try {
+    const { code } = await createVerificationCode(email, 'EMAIL_VERIFICATION', userId)
+    const sent = await sendCodeEmail(email, code, 'Votre code de vérification Plan B')
+    return sent.delivered ? Date.now() : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export const authRouter = createTRPCRouter({
   /**
    * Étape 1 de l'inscription : email + mot de passe + identité.
-   * Crée le compte (non vérifié). LE CODE N'EST PAS ENVOYÉ ICI : c'est la
-   * page /verify qui l'envoie dès son arrivée (via resendCode). Un seul
-   * envoi, un seul chemin — celui qui a fait ses preuves — et aucun double
-   * e-mail (createVerificationCode invaliderait le premier code).
+   * Crée le compte (non vérifié) et envoie le code. Si le compte existe
+   * déjà SANS être vérifié, on renvoie un code au lieu de rejeter — c'est
+   * ce que demande l'utilisateur qui ré-inscrit une adresse déjà prise.
+   * `codeSentAt` indique à l'UI que l'e-mail est parti (elle marque
+   * sessionStorage pour que /verify ne le renvoie pas) ; sans marque,
+   * /verify envoie à l'arrivée → jamais deux e-mails.
    */
   register: publicProcedure.input(registerSchema).mutation(async ({ input, ctx }) => {
     const ip = 'global' // Phase 1 : limite globale ; brancher l'IP réelle via headers en prod
@@ -81,7 +100,22 @@ export const authRouter = createTRPCRouter({
 
     const existing = await prisma.user.findUnique({ where: { email: input.email } })
     if (existing) {
-      throw new TRPCError({ code: 'CONFLICT', message: 'Un compte existe déjà avec cet email' })
+      if (existing.emailVerified) {
+        throw new TRPCError({ code: 'CONFLICT', message: 'Un compte existe déjà avec cet email' })
+      }
+      // Compte existant non vérifié : on repart un code (limité comme un
+      // renvoi classique) au lieu de renvoyer l'utilisateur les mains vides.
+      const rl = rateLimit(`resend:${existing.id}`, 5, 15 * 60 * 1000)
+      const existingCodeSentAt = rl.ok
+        ? await issueEmailVerification(existing.email, existing.id)
+        : undefined
+      return {
+        userId: existing.id,
+        email: existing.email,
+        alreadyLoggedIn: !!ctx.user,
+        existing: true,
+        codeSentAt: existingCodeSentAt,
+      }
     }
 
     const passwordHash = await hashPassword(input.password)
@@ -96,11 +130,13 @@ export const authRouter = createTRPCRouter({
       },
     })
 
-    // Pas d'envoi ici : /verify envoie le code à son arrivée (voir ci-dessus).
+    const codeSentAt = await issueEmailVerification(user.email, user.id)
     return {
       userId: user.id,
       email: user.email,
       alreadyLoggedIn: !!ctx.user,
+      existing: false,
+      codeSentAt,
     }
   }),
 
@@ -219,12 +255,34 @@ export const authRouter = createTRPCRouter({
       data: { lastActiveAt: new Date() },
     })
 
+    // E-mail non vérifié : la connexion profite pour envoyer le code —
+    // sauf si un code valide est déjà en circulation (on ne l'invaliderait
+    // pas). Jamais bloquant : /verify reste le filet de sécurité.
+    let codeSentAt: number | undefined
+    if (!user.emailVerified) {
+      const fresh = await prisma.verificationCode
+        .findFirst({
+          where: {
+            target: user.email,
+            type: 'EMAIL_VERIFICATION',
+            consumedAt: null,
+            expiresAt: { gt: new Date() },
+          },
+        })
+        .catch(() => null)
+      if (!fresh) {
+        const rl = rateLimit(`resend:${user.id}`, 5, 15 * 60 * 1000)
+        if (rl.ok) codeSentAt = await issueEmailVerification(user.email, user.id)
+      }
+    }
+
     return {
       userId: user.id,
       // Un e-mail non vérifié n'empêche PLUS d'utiliser l'application : une
       // bannière propose de vérifier, mais personne ne reste bloqué dehors.
       needsOnboarding: !user.emailVerified,
       emailVerified: user.emailVerified,
+      codeSentAt,
     }
   }),
 

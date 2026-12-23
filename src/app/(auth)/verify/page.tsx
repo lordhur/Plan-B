@@ -5,19 +5,12 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { trpc } from '@/lib/trpc'
+import { clearOwnSendMark, codeAlreadySent, markCodeJustSent } from '@/lib/verifyAutoSend'
 import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-
-/**
- * Clé de session : un seul envoi automatique par adresse et par onglet —
- * un rafraîchissement ne spamme ni Resend (quota 100/jour) ni la boîte mail.
- */
-function autoSendKey(email: string) {
-  return `planb_verify_sent:${email.trim().toLowerCase()}`
-}
 
 /**
  * VÉRIFICATION EMAIL — saisie du code à 6 chiffres.
@@ -48,6 +41,7 @@ function VerifyForm() {
   const utils = trpc.useUtils()
   const autoSendRef = useRef(false) // double montée React → un seul appel
   const wasAutoRef = useRef(false) // dernier envoi déclenché à l'arrivée ?
+  const autoMarkedRef = useRef(false) // la marque de session vient-elle de CET envoi ?
 
   useEffect(() => {
     if (!emailParam && me?.email) setEmail(me.email)
@@ -81,36 +75,32 @@ function VerifyForm() {
       }
     },
     onError: (err) => {
-      // Hors quota : on libère la session pour qu'un rafraîchissement
-      // réessaie l'envoi automatique. En quota atteint, on garde le verrou
-      // (réessayer ne ferait qu'empiler les erreurs).
+      // Hors quota : on libère UNIQUEMENT la marque posée par cet onglet
+      // pour qu'un rafraîchissement réessaie l'envoi automatique. En quota
+      // atteint, on garde le verrou (réessayer n'empilerait que des erreurs)
+      // et on ne touche jamais à une marque posée par le serveur.
       const rateLimited = err.data?.code === 'TOO_MANY_REQUESTS'
-      if (!rateLimited && wasAutoRef.current && email) {
-        try {
-          sessionStorage.removeItem(autoSendKey(email))
-        } catch {
-          /* stockage indisponible : le garde-fou de page suffit */
-        }
+      if (!rateLimited && wasAutoRef.current && autoMarkedRef.current && email) {
+        clearOwnSendMark(email)
+        autoMarkedRef.current = false
       }
       toast.error(err.message)
     },
   })
 
   // ARRIVÉE SUR LA PAGE : le code part tout seul (une fois par session et
-  // par adresse). C'est ce chemin — resendCode — qui a fait ses preuves ;
-  // l'inscription ne l'envoie plus de son côté pour n'avoir qu'un seul envoi.
+  // par adresse). Si le serveur l'a déjà envoyé à l'inscription ou à la
+  // connexion, sa marque est là et on n'envoie pas un second e-mail (qui
+  // invaliderait le premier).
   useEffect(() => {
     if (autoSendRef.current) return
     if (!email || codeParam) return // code déjà transmis dans l'URL : affiché
     if (meLoading || me?.emailVerified) return
-    try {
-      if (sessionStorage.getItem(autoSendKey(email))) return
-      sessionStorage.setItem(autoSendKey(email), '1')
-    } catch {
-      /* pas de sessionStorage : le garde-fou ref suffit */
-    }
+    if (codeAlreadySent(email)) return
+    markCodeJustSent(email)
     autoSendRef.current = true
     wasAutoRef.current = true
+    autoMarkedRef.current = true
     resend.mutate({ email })
   }, [email, codeParam, meLoading, me, resend])
 

@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { loginSchema, type LoginInput } from '@/lib/validators'
+import { markCodeJustSent } from '@/lib/verifyAutoSend'
 import { trpc } from '@/lib/trpc'
 import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
@@ -37,18 +38,23 @@ function LoginForm() {
   }, [signedOut])
 
   const login = trpc.auth.login.useMutation({
-    onSuccess: async (res) => {
+    onSuccess: async (res, vars) => {
       // On recharge toutes les données : aucune chance de réutiliser un cache
       // « déconnecté » (service worker ou client tRPC).
       await utils.invalidate()
       // La barre passe à la cloche tout de suite, sans repasser par « Connexion ».
       markAuthenticated()
+      // Le serveur a peut-être envoyé le code à l'instant : on le marque pour
+      // que /verify ne renvoie pas un second e-mail.
+      if (res.codeSentAt) markCodeJustSent(vars.email)
       toast.success('Content de vous revoir ! 👋')
       if (!res.emailVerified) {
         // On entre quand même : une bannière proposera de vérifier l'adresse.
         toast.info(
           'E-mail non vérifié',
-          'Vous pouvez utiliser Plan B dès maintenant. Vérifiez votre adresse quand vous voulez.',
+          res.codeSentAt
+            ? 'Un code de vérification vient de partir vers votre adresse — vérifiez vos spams au besoin.'
+            : 'Vous pouvez utiliser Plan B dès maintenant. Vérifiez votre adresse quand vous voulez.',
         )
       }
       router.push(next)
