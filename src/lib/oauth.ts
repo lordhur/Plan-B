@@ -13,6 +13,13 @@
 
 export type OAuthProvider = 'google' | 'facebook' | 'instagram'
 
+/**
+ * Version de l'API Graph Meta épinglée. Une version retirée du support
+ * renvoie des erreurs silencieuses : v19.0 était expirée à la date d'écriture.
+ * v26.0 = version stable courante (v27.0 sort en novembre 2026).
+ */
+const GRAPH_VERSION = 'v26.0'
+
 export interface ProviderConfig {
   clientId: string
   clientSecret: string
@@ -54,15 +61,16 @@ export function providerConfig(provider: OAuthProvider, baseUrl: string): Provid
       return {
         clientId: id,
         clientSecret: secret,
-        authorizeUrl: 'https://www.facebook.com/v19.0/dialog/oauth',
-        tokenUrl: 'https://graph.facebook.com/v19.0/oauth/access_token',
+        authorizeUrl: `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`,
+        tokenUrl: `https://graph.facebook.com/${GRAPH_VERSION}/oauth/access_token`,
         scopes: 'email,public_profile,user_photos',
         label: 'Facebook',
       }
     case 'instagram':
       // « Instagram API with Instagram Login » (compte professionnel requis).
       // 1. autorisation → 2. code échangé contre un jeton court (1 h) sur
-      // api.instagram.com → 3. (optionnel) jeton long via graph.instagram.com.
+      // api.instagram.com → 3. jeton long (60 jours) via graph.instagram.com.
+      // `scope` est OBLIGATOIRE ici (liste séparée par des virgules).
       return {
         clientId: id,
         clientSecret: secret,
@@ -115,6 +123,21 @@ export interface SocialProfile {
   avatarUrl: string | null
 }
 
+/**
+ * Message d'erreur lisible : on garde le statut HTTP ET le début de la
+ * réponse du fournisseur — sans ce détail, « le fournisseur a refusé »
+ * rend toute configuration impossible à déboguer.
+ */
+async function providerError(res: Response, step: string): Promise<Error> {
+  let detail = ''
+  try {
+    detail = (await res.text()).slice(0, 220).replace(/\s+/g, ' ')
+  } catch {
+    /* corps illisible : on garde le statut seul */
+  }
+  return new Error(`${step} ${res.status}${detail ? ` — ${detail}` : ''}`)
+}
+
 async function postForm(
   url: string,
   body: Record<string, string>,
@@ -124,7 +147,7 @@ async function postForm(
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams(body).toString(),
   })
-  if (!res.ok) throw new Error(`Token ${res.status}`)
+  if (!res.ok) throw await providerError(res, 'Token')
   return (await res.json()) as Record<string, unknown>
 }
 
@@ -146,12 +169,56 @@ export async function exchangeCode(
       code,
     })
     const res = await fetch(`${cfg.tokenUrl}?${params.toString()}`)
-    if (!res.ok) throw new Error(`Token ${res.status}`)
+    if (!res.ok) throw await providerError(res, 'Token')
     const data = (await res.json()) as Record<string, unknown>
     return {
       accessToken: String(data.access_token ?? ''),
       expiresIn: typeof data.expires_in === 'number' ? data.expires_in : undefined,
     }
+  }
+
+  if (provider === 'instagram') {
+    // api.instagram.com attend un formulaire multipart/form-data, et répond sous
+    // la forme { data: [ { access_token, user_id, permissions } ] } — un tableau,
+    // pas un objet plat : mal lu, le jeton ressort vide et la connexion échoue.
+    // Le code peut arriver suffixé de « #_ » : il faut le retirer.
+    const form = new FormData()
+    form.set('client_id', cfg.clientId)
+    form.set('client_secret', cfg.clientSecret)
+    form.set('grant_type', 'authorization_code')
+    form.set('redirect_uri', redirect)
+    form.set('code', code.replace(/#_$/, ''))
+    const res = await fetch(cfg.tokenUrl, { method: 'POST', body: form })
+    if (!res.ok) throw await providerError(res, 'Token')
+    const payload = (await res.json()) as Record<string, unknown>
+    const row = Array.isArray(payload.data)
+      ? ((payload.data[0] ?? {}) as Record<string, unknown>)
+      : payload
+    const shortToken = String(row.access_token ?? '')
+    if (!shortToken) throw new Error('Token Instagram vide')
+
+    // Jeton court (1 h) → jeton long (60 jours) : sans cette étape, la connexion
+    // Instagram casserait au bout d'une heure.
+    const longRes = await fetch(
+      `https://graph.instagram.com/access_token?${new URLSearchParams({
+        grant_type: 'ig_exchange_token',
+        client_secret: cfg.clientSecret,
+        access_token: shortToken,
+      }).toString()}`,
+    )
+    if (longRes.ok) {
+      const long = (await longRes.json()) as Record<string, unknown>
+      const longToken = typeof long.access_token === 'string' ? long.access_token : ''
+      if (longToken) {
+        return {
+          accessToken: longToken,
+          expiresIn: typeof long.expires_in === 'number' ? long.expires_in : 60 * 24 * 3600,
+          refreshToken: undefined,
+        }
+      }
+    }
+    // Repli : on garde le jeton court plutôt que d'échouer complètement.
+    return { accessToken: shortToken, expiresIn: 3600, refreshToken: undefined }
   }
 
   const data = await postForm(cfg.tokenUrl, {
@@ -174,7 +241,7 @@ export async function fetchProfile(provider: OAuthProvider, token: string): Prom
     const res = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
       headers: { Authorization: `Bearer ${token}` },
     })
-    if (!res.ok) throw new Error(`Profil ${res.status}`)
+    if (!res.ok) throw await providerError(res, 'Profil')
     const d = (await res.json()) as Record<string, unknown>
     return {
       providerUserId: String(d.sub ?? ''),
@@ -187,9 +254,9 @@ export async function fetchProfile(provider: OAuthProvider, token: string): Prom
 
   if (provider === 'facebook') {
     const res = await fetch(
-      `https://graph.facebook.com/v19.0/me?fields=id,name,email,first_name,last_name,picture.width(400)&access_token=${encodeURIComponent(token)}`,
+      `https://graph.facebook.com/${GRAPH_VERSION}/me?fields=id,name,email,first_name,last_name,picture.width(400)&access_token=${encodeURIComponent(token)}`,
     )
-    if (!res.ok) throw new Error(`Profil ${res.status}`)
+    if (!res.ok) throw await providerError(res, 'Profil')
     const d = (await res.json()) as Record<string, unknown>
     const pic = d.picture as { data?: { url?: string } } | undefined
     return {
@@ -201,15 +268,16 @@ export async function fetchProfile(provider: OAuthProvider, token: string): Prom
     }
   }
 
-  // Instagram (Instagram Login) — pas d'email exposé : identité = user_id
+  // Instagram (Instagram Login) — pas d'email exposé : identité = user_id.
+  // `account_type` permet de refuser poliment un compte non professionnel.
   const res = await fetch(
-    `https://graph.instagram.com/me?fields=user_id,username,profile_picture_url&access_token=${encodeURIComponent(token)}`,
+    `https://graph.instagram.com/${GRAPH_VERSION}/me?fields=user_id,username,account_type,profile_picture_url&access_token=${encodeURIComponent(token)}`,
   )
-  if (!res.ok) throw new Error(`Profil ${res.status}`)
+  if (!res.ok) throw await providerError(res, 'Profil')
   const d = (await res.json()) as Record<string, unknown>
   const username = String(d.username ?? 'membre')
   return {
-    providerUserId: String(d.user_id ?? ''),
+    providerUserId: String(d.user_id ?? d.id ?? ''),
     email: null,
     firstName: username,
     lastName: 'Instagram',
@@ -225,7 +293,7 @@ export async function fetchPhotos(
 ): Promise<string[]> {
   if (provider === 'facebook') {
     const res = await fetch(
-      `https://graph.facebook.com/v19.0/me/photos?fields=images&limit=${limit}&access_token=${encodeURIComponent(token)}`,
+      `https://graph.facebook.com/${GRAPH_VERSION}/me/photos?fields=images&limit=${limit}&access_token=${encodeURIComponent(token)}`,
     )
     if (!res.ok) return []
     const d = (await res.json()) as {
@@ -237,7 +305,7 @@ export async function fetchPhotos(
   }
   if (provider === 'instagram') {
     const res = await fetch(
-      `https://graph.instagram.com/me/media?fields=id,media_type,media_url&limit=${limit}&access_token=${encodeURIComponent(token)}`,
+      `https://graph.instagram.com/${GRAPH_VERSION}/me/media?fields=id,media_type,media_url&limit=${limit}&access_token=${encodeURIComponent(token)}`,
     )
     if (!res.ok) return []
     const d = (await res.json()) as {
