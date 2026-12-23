@@ -1,0 +1,23 @@
+OAuth : version d'API à jour, erreurs lisibles, Instagram réellement réparable
+
+Trois défauts trouvés en relisant le code avant de guider la configuration
+Facebook/Instagram — chacun aurait fait échouer la connexion :
+
+1. API Facebook périmée : les appels utilisaient v19.0, expirée. Une constante
+   GRAPH_VERSION = v26.0 (version stable courante) pilote toutes les URL Meta.
+2. Instagram :
+   - la réponse de api.instagram.com/oauth/access_token est un tableau
+     (data[0].access_token) : elle était lue comme un objet, donc le jeton
+     ressortait vide et la connexion échouait systématiquement ;
+   - le jeton court (1 h) est échangé contre un jeton long (60 jours) — sans
+     cette étape, la connexion cassait au bout d'une heure ;
+   - suffixe #_ retiré du code, scope=instagram_business_basic conservé
+     (obligatoire), endpoints /me versionnés, user_id ?? id.
+3. Diagnostic : la page d'erreur OAuth affiche la raison exacte renvoyée par le
+   fournisseur (error_description + statut + corps de réponse, échappés HTML)
+   au lieu du générique « Le fournisseur a refusé ».
+
+Paramètres → Connexions sociales rappelle les pièges concrets par fournisseur
+(mode Développement, URI aux deux endroits pour Instagram, identifiants IG ≠ FB,
+compte pro obligatoire). docs/oauth-setup.md reprend le guide Facebook à partir
+de l'app « PlanB Web » déjà créée (étape 7) et encadre Redeploy + GRAPH_VERSION.

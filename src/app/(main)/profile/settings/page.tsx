@@ -47,6 +47,22 @@ const PROVIDER_HELP: Record<
   },
 }
 
+/** Pièges concrets rencontrés sur chaque console — affichés sous l'URI. */
+const PROVIDER_PITFALLS: Record<'google' | 'facebook' | 'instagram', string[]> = {
+  google: [
+    'Redéployez après avoir posé les identifiants : un fournisseur « non configuré » disparaît de la page de connexion.',
+  ],
+  facebook: [
+    'L’app reste en mode Développement : seuls les testeurs ajoutés dans Rôles → Testeurs peuvent se connecter. Basculez en « En live » pour ouvrir à tous.',
+    'L’URI se déclare dans Cas d’usage → Connexion Facebook → Accéder aux paramètres, dans « URI de redirection OAuth valides », en HTTPS.',
+  ],
+  instagram: [
+    'Les identifiants Instagram sont DIFFÉRENTS de Facebook : ce sont « Instagram App ID » et « Instagram App Secret » (Instagram → API setup with Instagram login).',
+    'L’URI se déclare aux deux endroits : « Redirect URL » (API setup) ET « Business login settings → OAuth Redirect URIs ».',
+    'Compte professionnel obligatoire (Créateur ou Entreprise) : un compte Instagram personnel est refusé par l’API.',
+  ],
+}
+
 function SocialProvidersCard() {
   const { data } = trpc.auth.providers.useQuery(undefined, { staleTime: 60_000 })
   const { data: delivery } = trpc.auth.deliveryStatus.useQuery(undefined, { staleTime: 60_000 })
@@ -140,6 +156,14 @@ function SocialProvidersCard() {
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden /> Console
                     </a>
                   </div>
+                  <ul className="mt-1 space-y-1">
+                    {PROVIDER_PITFALLS[key].map((pitfall) => (
+                      <li key={pitfall} className="flex gap-1.5 text-[11px] text-fg-muted">
+                        <span aria-hidden>⚠️</span>
+                        <span>{pitfall}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>
