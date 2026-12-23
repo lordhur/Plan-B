@@ -64,7 +64,10 @@ function resolveCodeDelivery(
 export const authRouter = createTRPCRouter({
   /**
    * Étape 1 de l'inscription : email + mot de passe + identité.
-   * Crée le compte (non vérifié) et envoie le code de vérification email.
+   * Crée le compte (non vérifié). LE CODE N'EST PAS ENVOYÉ ICI : c'est la
+   * page /verify qui l'envoie dès son arrivée (via resendCode). Un seul
+   * envoi, un seul chemin — celui qui a fait ses preuves — et aucun double
+   * e-mail (createVerificationCode invaliderait le premier code).
    */
   register: publicProcedure.input(registerSchema).mutation(async ({ input, ctx }) => {
     const ip = 'global' // Phase 1 : limite globale ; brancher l'IP réelle via headers en prod
@@ -93,12 +96,10 @@ export const authRouter = createTRPCRouter({
       },
     })
 
-    const { code } = await createVerificationCode(user.email, 'EMAIL_VERIFICATION', user.id)
-    const sent = await sendCodeEmail(user.email, code, 'Votre code de vérification Plan B')
+    // Pas d'envoi ici : /verify envoie le code à son arrivée (voir ci-dessus).
     return {
       userId: user.id,
       email: user.email,
-      ...resolveCodeDelivery(code, sent),
       alreadyLoggedIn: !!ctx.user,
     }
   }),
