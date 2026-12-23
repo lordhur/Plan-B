@@ -57,12 +57,9 @@ const dict: Record<Lang, Record<string, string>> = {
     landing_sub:
       'Des plans près de chez vous : votre ville, votre département, votre région — et bientôt bien plus loin.',
     landing_enter: 'Aller au fil d’actualité',
-    landing_country_label: 'Votre pays',
     landing_map_title: 'La carte des plans',
-    landing_map_sub: 'Région → département → ville : choisissez votre zone, puis validez.',
-    landing_france_note: 'Cette carte, c’est la carte de la France.',
-    landing_other_country:
-      'Les plans en {pays} arrivent bientôt : pour l’instant, la carte et les événements couvrent la France — région, département, ville.',
+    landing_map_sub:
+      'Carte de France : région → département → ville — choisissez votre zone, puis validez.',
     feed_intro: 'À la rencontre de…',
     feed_media: 'En images',
     feed_near_you: 'Autour de vous',
@@ -348,12 +345,8 @@ const dict: Record<Lang, Record<string, string>> = {
     landing_baseline: 'Stop posting what you did. Post what you’re going to do.',
     landing_sub: 'Plans near you: your city, your department, your region — and soon much further.',
     landing_enter: 'Go to the feed',
-    landing_country_label: 'Your country',
     landing_map_title: 'The plans map',
-    landing_map_sub: 'Region → department → city: pick your area, then confirm.',
-    landing_france_note: 'This map is the map of France.',
-    landing_other_country:
-      'Plans in {pays} are coming soon: for now, the map and events cover France — region, department, city.',
+    landing_map_sub: 'Map of France: region → department → city — pick your area, then confirm.',
     feed_intro: 'Say hello to…',
     feed_media: 'In pictures',
     feed_near_you: 'Near you',
