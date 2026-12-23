@@ -1,0 +1,14 @@
+{
+  "appId": "net.planbapp.app",
+  "appName": "Plan B",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.planbapp.net",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#120a24",
+    "webContentsDebuggingEnabled": true
+  }
+}

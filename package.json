@@ -64,6 +64,10 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/core": "^9.2.1",
     "@prisma/prisma-schema-wasm": "^7.10.0-7.561d7b42579a2459cc8edf3788918b626c640023",
     "@types/leaflet": "^1.9.21",
     "@types/node": "^22.18.0",
