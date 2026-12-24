@@ -5,8 +5,10 @@ import { LandingPage } from '@/components/home/LandingPage'
 /**
  * ACCUEIL — deux visages selon la session (cookie vérifié côté serveur,
  * sans flash) :
- * - visiteur non connecté → la vraie page d'accueil : présentation, choix
- *   du pays et carte des plans ;
+ * - visiteur non connecté → la page d'accueil : présentation + carte des
+ *   plans la première fois ; une fois la zone validée, le visiteur est
+ *   basculé côté client sur le FIL (plans et fiches de sa zone, en lecture
+ *   libre — inscription requise pour agir) ;
  * - membre connecté → le fil d'actualité (la carte est sur /welcome,
  *   un bouton y renvoie depuis le fil).
  */
