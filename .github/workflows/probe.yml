@@ -2,6 +2,7 @@
 # « success » que SI TOUT est conforme. Les détails sont déposés dans
 # probe-results.txt sur la branche (les logs sont inaccessibles au
 # sandbox). La clé est lue dans les secrets (masquée dans les logs).
+# Relance : tout push sur cette branche qui touche ce fichier.
 name: Probe prod (verrou)
 
 on:
