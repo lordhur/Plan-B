@@ -12,6 +12,11 @@ const withPWA = withPWAInit({
     document: '/offline',
   },
   workboxOptions: {
+    // Mise à jour automatique : la nouvelle version s'active seule et prend
+    // la main, pwa-register.ts recharge la page une fois pour la servir
+    // (spec : l'application se met à jour sans intervention).
+    skipWaiting: true,
+    clientsClaim: true,
     runtimeCaching: [
       {
         /**
