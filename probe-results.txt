@@ -3,20 +3,20 @@ OK   0b secret GitHub identique à la valeur Vercel
 OK   1 accueil sans clé → 403
 OK   1b x-robots-tag: noindex
 OK   1c page 403 FR
-FAIL 2 accueil avec clé APK → obtenu 403, attendu 200
-FAIL 2b cookie
+OK   2 accueil avec clé APK → 200
+OK   2b cookie planb_gate posé
 OK   2c page réelle (titre)
-FAIL 3 navigation avec cookie → obtenu 403, attendu 200
+OK   3 navigation avec cookie → 200
 OK   4 mauvaise clé → 403
 OK   5 robots.txt exempt → 200
 OK   5b robots disallow /
 OK   6 build-id sans clé → 403
-FAIL 7 build-id avec clé → obtenu 403, attendu 200
-FAIL 7b build-id body
+OK   7 build-id avec clé → 200
+OK   7b build-id JSON: {"id":"1ee6035973a7ef87a7ad9036be9cd9bcdea7c8b3"}
 OK   8 OAuth start → 307 (exempté)
 OK   9 /login sans clé → 403
 OK   10 sitemap bloqué → 403
 OK   11 nosniff
 OK   11b HSTS
 OK   11c X-Frame-Options DENY
-=== exit=1 ===
+=== exit=0 ===
