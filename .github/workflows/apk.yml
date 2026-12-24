@@ -44,6 +44,9 @@ jobs:
         run: |
           mkdir -p resources
           cp public/icons/icon-512.png resources/icon.png
+          # Calques adaptatifs Android : fond plein cadre + logo dans la zone sûre
+          cp public/icons/icon-adaptive-bg.png resources/icon-background.png
+          cp public/icons/icon-adaptive-fg.png resources/icon-foreground.png
           npx @capacitor/assets generate
 
       - name: Compilation de l'APK (debug)
