@@ -37,6 +37,26 @@ jobs:
       - name: Dépendances
         run: npm ci
 
+      # Clé d'accès injectée dans l'URL du WebView (jamais commitée) :
+      # le middleware accepte ?k=APP_GATE_APK puis pose le cookie.
+      # Échoue explicitement si le secret GitHub est absent.
+      - name: Clé d'accès de l'application (APK)
+        env:
+          APP_GATE_APK: ${{ secrets.APP_GATE_APK }}
+        run: |
+          node -e '
+          const fs = require("fs");
+          const secret = process.env.APP_GATE_APK || "";
+          if (!secret) {
+            console.error("Secret GitHub APP_GATE_APK manquant.");
+            process.exit(1);
+          }
+          const cfg = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
+          cfg.server.url = "https://www.planbapp.net/?k=" + encodeURIComponent(secret);
+          fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2) + "\n");
+          console.log("WebView pointe sur planbapp.net avec la cle d acces.");
+          '
+
       - name: Projet Android (Capacitor)
         run: npx cap add android
 

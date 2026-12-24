@@ -9,6 +9,6 @@
   "android": {
     "allowMixedContent": false,
     "backgroundColor": "#120a24",
-    "webContentsDebuggingEnabled": true
+    "webContentsDebuggingEnabled": false
   }
 }

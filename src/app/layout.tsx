@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/toast'
 import { PWARegister } from '@/components/pwa-register'
 import { LangProvider } from '@/lib/i18n'
+import { AntiCopy } from '@/components/common/AntiCopy'
 import { AutoTranslate } from '@/components/common/AutoTranslate'
 
 export const metadata: Metadata = {
@@ -71,10 +72,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="font-sans">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
           <TRPCProvider>
             <LangProvider>
               <AutoTranslate />
+              <AntiCopy />
               {children}
               <Toaster />
               <PWARegister />

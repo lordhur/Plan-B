@@ -832,24 +832,37 @@ function placeLabels(cities: Commune[], map: L.Map, pinned?: Commune | null): Pl
 }
 
 /** Recentre la carte quand le cadre change. */
-function FitBox({ box }: { box: Box | null }) {
+function FitBox({ box, nonce }: { box: Box | null; nonce: number }) {
   const map = useMap()
-  const key = box ? `${box.south},${box.west},${box.north},${box.east}` : ''
+  const key = box ? `${box.south},${box.west},${box.north},${box.east}` : 'france'
+  const prevKey = useRef<string | null>(null)
   useEffect(() => {
-    if (!box) return
+    // Recalage apres redimensionnement de l'encart (barre du bas qui
+    // disparait sur la carte, rotation, panneaux) — sinon la carte
+    // garde un ancien centre et deborde du cadre.
+    map.invalidateSize({ pan: false })
+    const targetChanged = prevKey.current !== key
+    const opts = {
+      // Marge : 14 px partout, 54 en bas a droite (bouton Valider).
+      paddingTopLeft: [14, 14] as [number, number],
+      paddingBottomRight: [54, 54] as [number, number],
+      maxZoom: 12,
+      // Zoom anime : la transition suit le clic au lieu de sauter ;
+      // sur un redimensionnement (meme cible) -> recalage instantane.
+      animate: targetChanged && prevKey.current !== null,
+      duration: 0.65,
+    }
     try {
-      map.fitBounds(L.latLngBounds([box.south, box.west], [box.north, box.east]), {
-        padding: [12, 12],
-        maxZoom: 12,
-        // Zoom animé : la transition suit le clic au lieu de « sauter ».
-        animate: true,
-        duration: 0.65,
-      })
+      if (box) {
+        map.fitBounds(L.latLngBounds([box.south, box.west], [box.north, box.east]), opts)
+      } else {
+        map.fitBounds(L.latLngBounds(FRANCE_BOUNDS as [number, number][]), opts)
+      }
     } catch {
       /* cadre invalide : on ignore */
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, map])
+    prevKey.current = key
+  }, [box, key, map, nonce])
   return null
 }
 
@@ -866,6 +879,26 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
   const [deptSel, setDeptSel] = useState<{ code: string; name: string } | null>(null)
   const [citySel, setCitySel] = useState<Commune | null>(null)
   const [box, setBox] = useState<Box | null>(null)
+  // Bbox de la région sélectionnée : restaurée au retour « Départements »
+  // (sinon la carte resterait zoomée sur le dernier département vu).
+  const regionBoxRef = useRef<Box | null>(null)
+  // Compteur de redimensionnement de l'encart : relance le recalage.
+  const [fitNonce, setFitNonce] = useState(0)
+  const mapWrapRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const el = mapWrapRef.current
+    if (!el) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timer)
+      timer = setTimeout(() => setFitNonce((n) => n + 1), 250)
+    })
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      clearTimeout(timer)
+    }
+  }, [])
   const [geo, setGeo] = useState<{
     regions: GeoJSON.FeatureCollection | null
     depts: GeoJSON.FeatureCollection | null
@@ -1098,7 +1131,9 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
                 setDeptSel(null)
                 setCitySel(null)
                 setLevel('depts')
-                setBox(boxOf(layer))
+                const regionBox = boxOf(layer)
+                regionBoxRef.current = regionBox
+                setBox(regionBox)
               })
             },
           },
@@ -1294,14 +1329,11 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
     setDeptSel(null)
     setCitySel(null)
     setBox(null)
+    regionBoxRef.current = null
     setCommunes([])
-    try {
-      mapRef.current?.fitBounds(L.latLngBounds(FRANCE_BOUNDS as [number, number][]), {
-        padding: [8, 8],
-      })
-    } catch {
-      /* carte pas prête */
-    }
+    // Recadrage France géré par FitBox (supprime le fitBounds manuel
+    // qui décalait la carte en dessous de l'encart).
+    setFitNonce((n) => n + 1)
   }, [])
 
   const goDepts = useCallback(() => {
@@ -1309,6 +1341,10 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
     setLevel('depts')
     setDeptSel(null)
     setCitySel(null)
+    // Retour au niveau départements : recadrer sur la région entière
+    // (sinon la vue reste sur le dernier département) et remettre la
+    // bbox cohérente pour la validation.
+    setBox(regionBoxRef.current)
     setCommunes([])
   }, [regionSel])
 
@@ -1404,6 +1440,7 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
       </div>
 
       <div
+        ref={mapWrapRef}
         className={cn(
           'relative flex min-h-[180px] flex-1 overflow-hidden rounded-xl border border-border transition-colors sm:min-h-[260px]',
           celebrate && 'validate-flash border-success-500',
@@ -1456,7 +1493,7 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
             }}
           >
             {/* Carte vierge : aucun fond satellite ni plan de rues (spec) */}
-            <FitBox box={box} />
+            <FitBox box={box} nonce={fitNonce} />
           </MapContainer>
         )}
         {mapError && (
