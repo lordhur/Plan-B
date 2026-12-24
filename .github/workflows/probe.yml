@@ -36,7 +36,7 @@ jobs:
 
           # Clé telle que Vercel la stocke (source faisant foi pour le middleware).
           V_KEY=$(curl -sS -H "Authorization: Bearer $VERCEL_TOKEN" \
-            "https://api.vercel.com/v9/projects/prj_YOdyTUMUozSm1xWzjj7kPp98Oh9x/env" \
+            "https://api.vercel.com/v9/projects/prj_y9nltuXNjahKznBBGQOpQ2ovgYuV/env" \
             | python3 -c 'import sys,json; envs=json.load(sys.stdin).get("envs",[]); print(next((e.get("value") or "") for e in envs if e.get("key")=="APP_GATE_APK"), end="")')
           if [ -n "$V_KEY" ]; then echo "OK   0 lecture APP_GATE_APK côté Vercel" >> $R;
           else echo "FAIL 0 lecture env Vercel (jeton ou variable)" >> $R; fail=1; fi
