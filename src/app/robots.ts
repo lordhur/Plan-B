@@ -1,16 +1,14 @@
 import type { MetadataRoute } from 'next'
 
-const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-
 export default function robots(): MetadataRoute.Robots {
+  // Phase de préparation : rien n'est public (le middleware renvoie
+  // aussi un 403). À la publication, réautoriser les pages voulues.
   return {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
-        disallow: ['/api/', '/profile/settings', '/verify', '/login', '/register'],
+        disallow: '/',
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
   }
 }
