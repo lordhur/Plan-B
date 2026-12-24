@@ -45,6 +45,15 @@ jobs:
           else echo "FAIL 0b secret GitHub DIFFERENT de la valeur Vercel (l'APK ne pourrait pas ouvrir le site)" >> $R; fail=1; fi
           KEY=$V_KEY
 
+          # Clé humaine (liens de l'agent / testeurs) — lue aussi côté Vercel.
+          H_KEY=$(curl -sS -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/prj_y9nltuXNjahKznBBGQOpQ2ovgYuV/env" \
+            | python3 -c 'import sys,json; envs=json.load(sys.stdin).get("envs",[]); print(next((e.get("value") or "") for e in envs if e.get("key")=="APP_GATE_SECRET"), end="")')
+          c=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/?k=$H_KEY")
+          chk 12 200 "$c" "accueil avec clé humaine"
+          c=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/api/build-id?k=$H_KEY")
+          chk 13 200 "$c" "build-id avec clé humaine"
+
           c=$(curl -sS -D /tmp/h1 -o /tmp/b1 -w '%{http_code}' "$BASE/")
           chk 1 403 "$c" "accueil sans clé"
           grep -qi 'x-robots-tag: noindex' /tmp/h1 && echo "OK   1b x-robots-tag: noindex" >> $R || { echo "FAIL 1b x-robots-tag" >> $R; fail=1; }
