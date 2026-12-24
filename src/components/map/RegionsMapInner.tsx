@@ -24,7 +24,21 @@ const DEPTS_URL =
   'https://raw.githubusercontent.com/gregoiredavid/france-geojson/master/departements-version-simplifiee.geojson'
 
 /** 13 régions métropolitaines. */
-const METRO_REGIONS = new Set(['84', '27', '53', '24', '94', '44', '11', '76', '32', '28', '75', '52', '93'])
+const METRO_REGIONS = new Set([
+  '84',
+  '27',
+  '53',
+  '24',
+  '94',
+  '44',
+  '11',
+  '76',
+  '32',
+  '28',
+  '75',
+  '52',
+  '93',
+])
 
 /** Cadre de la France entière (vue initiale). */
 const FRANCE_BOUNDS: L.LatLngBoundsExpression = [
@@ -34,18 +48,102 @@ const FRANCE_BOUNDS: L.LatLngBoundsExpression = [
 
 /** Département → code région (table officielle). */
 const DEPT_TO_REGION: Record<string, string> = {
-  '01': '84', '02': '32', '03': '84', '04': '93', '05': '93', '06': '93', '07': '84', '08': '44',
-  '09': '76', '10': '44', '11': '76', '12': '76', '13': '93', '14': '28', '15': '84', '16': '75',
-  '17': '75', '18': '24', '19': '75', '21': '27', '22': '53', '23': '75', '24': '75', '25': '27',
-  '26': '84', '27': '28', '28': '24', '29': '53', '30': '76', '31': '76', '32': '76', '33': '75',
-  '34': '76', '35': '53', '36': '24', '37': '24', '38': '84', '39': '27', '40': '75', '41': '24',
-  '42': '84', '43': '84', '44': '52', '45': '24', '46': '76', '47': '75', '48': '76', '49': '52',
-  '50': '28', '51': '44', '52': '44', '53': '52', '54': '44', '55': '44', '56': '53', '57': '44',
-  '58': '27', '59': '32', '60': '32', '61': '28', '62': '32', '63': '84', '64': '75', '65': '76',
-  '66': '76', '67': '44', '68': '44', '69': '84', '70': '27', '71': '27', '72': '52', '73': '84',
-  '74': '84', '75': '11', '76': '28', '77': '11', '78': '11', '79': '75', '80': '32', '81': '76',
-  '82': '76', '83': '93', '84': '93', '85': '52', '86': '75', '87': '75', '88': '44', '89': '27',
-  '90': '27', '91': '11', '92': '11', '93': '11', '94': '11', '95': '11', '2A': '94', '2B': '94',
+  '01': '84',
+  '02': '32',
+  '03': '84',
+  '04': '93',
+  '05': '93',
+  '06': '93',
+  '07': '84',
+  '08': '44',
+  '09': '76',
+  '10': '44',
+  '11': '76',
+  '12': '76',
+  '13': '93',
+  '14': '28',
+  '15': '84',
+  '16': '75',
+  '17': '75',
+  '18': '24',
+  '19': '75',
+  '21': '27',
+  '22': '53',
+  '23': '75',
+  '24': '75',
+  '25': '27',
+  '26': '84',
+  '27': '28',
+  '28': '24',
+  '29': '53',
+  '30': '76',
+  '31': '76',
+  '32': '76',
+  '33': '75',
+  '34': '76',
+  '35': '53',
+  '36': '24',
+  '37': '24',
+  '38': '84',
+  '39': '27',
+  '40': '75',
+  '41': '24',
+  '42': '84',
+  '43': '84',
+  '44': '52',
+  '45': '24',
+  '46': '76',
+  '47': '75',
+  '48': '76',
+  '49': '52',
+  '50': '28',
+  '51': '44',
+  '52': '44',
+  '53': '52',
+  '54': '44',
+  '55': '44',
+  '56': '53',
+  '57': '44',
+  '58': '27',
+  '59': '32',
+  '60': '32',
+  '61': '28',
+  '62': '32',
+  '63': '84',
+  '64': '75',
+  '65': '76',
+  '66': '76',
+  '67': '44',
+  '68': '44',
+  '69': '84',
+  '70': '27',
+  '71': '27',
+  '72': '52',
+  '73': '84',
+  '74': '84',
+  '75': '11',
+  '76': '28',
+  '77': '11',
+  '78': '11',
+  '79': '75',
+  '80': '32',
+  '81': '76',
+  '82': '76',
+  '83': '93',
+  '84': '93',
+  '85': '52',
+  '86': '75',
+  '87': '75',
+  '88': '44',
+  '89': '27',
+  '90': '27',
+  '91': '11',
+  '92': '11',
+  '93': '11',
+  '94': '11',
+  '95': '11',
+  '2A': '94',
+  '2B': '94',
 }
 
 /**
@@ -278,6 +376,13 @@ const TOP_CITIES: [string, number, number, number, string][] = [
   ['Forcalquier', 43.96, 5.7783, 5080, '04'],
   ['Florac-Trois-Rivières', 44.3264, 3.5931, 2120, '48'],
 ]
+
+/**
+ * Villes vedettes (spec) : affichées EN PRIORITÉ par rapport aux autres
+ * communes proches — elles passent en premier et ne sont jamais masquées
+ * par une collision de libellé (ex. Cannes avant les villages voisins).
+ */
+const PRIORITY_CITY_NAMES = new Set(TOP_CITIES.map(([nom]) => nom.toLowerCase()))
 
 // ------------------------------------------------------------------
 // Étiquettes de zones (régions / départements)
@@ -601,6 +706,7 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
     const maxWidth = kind === 'region' ? 96 : 84
     // On réduit la police avant d'abandonner : un maximum de noms reste affiché.
     const sizes = kind === 'region' ? [11, 10, 9] : [10.5, 9.5, 8.5]
+    let ok = false
     for (const fontSize of sizes) {
       const pos = place(frame, name, fontSize, maxWidth)
       if (!pos) continue
@@ -610,7 +716,19 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
         keyboard: false,
         zIndexOffset: -200,
       }).addTo(group)
+      ok = true
       break
+    }
+    // Dernier recours : le nom est posé au pôle, même s'il doit légèrement
+    // chevaucher — un nom de zone (ex. « Alpes-Maritimes ») n'est jamais omis.
+    if (!ok) {
+      const fontSize = sizes[sizes.length - 1]!
+      L.marker(frame.toLatLng(frame.pole), {
+        icon: areaLabelIcon(name, kind, fontSize, maxWidth, 0, 0),
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: -200,
+      }).addTo(group)
     }
   }
 }
@@ -674,8 +792,11 @@ export type PlacedLabel = { commune: Commune }
 function placeLabels(cities: Commune[], map: L.Map, pinned?: Commune | null): PlacedLabel[] {
   const bounds = map.getBounds().pad(0.08)
   const candidates = cities.filter((c) => bounds.contains([c.lat, c.lon]))
-  // Ordre de priorité : les villes les plus habitées d'abord (spec).
+  // Ordre de priorité : les villes les plus habitées d'abord (spec),
+  // et les villes vedettes (Cannes, Nice…) passent en TÊTE de liste.
   candidates.sort((a, b) => b.population - a.population)
+  const isPriority = (c: Commune) => PRIORITY_CITY_NAMES.has(c.nom.toLowerCase())
+  const ordered = [...candidates.filter(isPriority), ...candidates.filter((c) => !isPriority(c))]
 
   const placed: { x: number; y: number; w: number; h: number }[] = []
   const out: PlacedLabel[] = []
@@ -689,7 +810,7 @@ function placeLabels(cities: Commune[], map: L.Map, pinned?: Commune | null): Pl
         r.y + r.h + LABEL_GAP > o.y,
     )
 
-  for (const c of candidates) {
+  for (const c of ordered) {
     const p = map.latLngToContainerPoint([c.lat, c.lon])
     const size = labelSize(c.population)
     const h = size + 3
@@ -697,7 +818,8 @@ function placeLabels(cities: Commune[], map: L.Map, pinned?: Commune | null): Pl
     const w = Math.max(14, c.nom.length * size * 0.58) + 13
     // Boîte réelle de l'étiquette : pastille centrée sur le point, nom vers la droite.
     const rect = { x: p.x - CITY_DOT_R, y: p.y - h / 2, w, h }
-    if (collides(rect)) continue
+    // Les villes vedettes sont exemptées de collision : leur nom reste visible.
+    if (!isPriority(c) && collides(rect)) continue
     placed.push(rect)
     out.push({ commune: c })
   }
@@ -732,7 +854,7 @@ function FitBox({ box }: { box: Box | null }) {
 }
 
 /** Carte régions → départements → villes avec bouton Valider. */
-export function RegionsMapInner() {
+export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = {}) {
   const { t } = useLang()
   const mapRef = useRef<L.Map | null>(null)
   const layersRef = useRef<L.LayerGroup | null>(null)
@@ -954,96 +1076,121 @@ export function RegionsMapInner() {
       }
 
       if (level === 'regions') {
-        const regionShapes = L.geoJSON(sortedFeatures(geo.regions, (code) => METRO_REGIONS.has(code)), {
-          style: () => style(false),
-          onEachFeature: (feature, layer) => {
-            const code = String(feature.properties?.code ?? '')
-            const name = String(feature.properties?.nom ?? '')
-            layer.bindTooltip(name, { sticky: true, direction: 'top', className: 'region-tooltip' })
-            const frame = cachedAreaFrame(`region:${code}`, layer)
-            if (frame) areaItems.push({ frame, name, kind: 'region' })
-            layer.on('mouseover', hoverIn)
-            layer.on('mouseout', hoverOut)
-            layer.on('click', (e) => {
-              fireSelectFx(name, 'region', e.containerPoint)
-              setRegionSel({ code, name })
-              setDeptSel(null)
-              setCitySel(null)
-              setLevel('depts')
-              setBox(boxOf(layer))
-            })
+        const regionShapes = L.geoJSON(
+          sortedFeatures(geo.regions, (code) => METRO_REGIONS.has(code)),
+          {
+            style: () => style(false),
+            onEachFeature: (feature, layer) => {
+              const code = String(feature.properties?.code ?? '')
+              const name = String(feature.properties?.nom ?? '')
+              layer.bindTooltip(name, {
+                sticky: true,
+                direction: 'top',
+                className: 'region-tooltip',
+              })
+              const frame = cachedAreaFrame(`region:${code}`, layer)
+              if (frame) areaItems.push({ frame, name, kind: 'region' })
+              layer.on('mouseover', hoverIn)
+              layer.on('mouseout', hoverOut)
+              layer.on('click', (e) => {
+                fireSelectFx(name, 'region', e.containerPoint)
+                setRegionSel({ code, name })
+                setDeptSel(null)
+                setCitySel(null)
+                setLevel('depts')
+                setBox(boxOf(layer))
+              })
+            },
           },
-        }).addTo(group)
+        ).addTo(group)
         fadeInShapes(regionShapes)
       } else if (level === 'depts' && regionSel) {
-        const deptShapes = L.geoJSON(sortedFeatures(geo.depts, (code) => DEPT_TO_REGION[code] === regionSel.code), {
-          style: () => style(false),
-          onEachFeature: (feature, layer) => {
-            const code = String(feature.properties?.code ?? '')
-            const name = String(feature.properties?.nom ?? '')
-            layer.bindTooltip(name, { sticky: true, direction: 'top', className: 'region-tooltip' })
-            const frame = cachedAreaFrame(`dept:${code}`, layer)
-            if (frame) areaItems.push({ frame, name, kind: 'dept' })
-            layer.on('mouseover', hoverIn)
-            layer.on('mouseout', hoverOut)
-            layer.on('click', (e) => {
-              fireSelectFx(name, 'dept', e.containerPoint)
-              setDeptSel({ code, name })
-              setCitySel(null)
-              setLevel('cities')
-              // Le cadrage est assuré par <FitBox> (déclenché par le nouveau cadre).
-              const b = boxOf(layer)
-              setBox(b)
-              setCommunes([])
-              // Toutes les villes du département : liste statique + API officielle,
-              // fusionnées et triées par population décroissante.
-              const merged = new Map<string, Commune>()
-              for (const [nom, lat, lon, pop, dep] of TOP_CITIES) {
-                if (dep === code) merged.set(nom.toLowerCase(), { nom, lat, lon, population: pop })
-              }
-              fetch(
-                `https://geo.api.gouv.fr/departements/${code}/communes?fields=nom,centre,population`,
-              )
-                .then((r) => (r.ok ? r.json() : null))
-                .then((data) =>
-                  // Repli : l'ancien endpoint limité à 100 communes
-                  data && Array.isArray(data)
-                    ? data
-                    : fetch(
-                        `https://geo.api.gouv.fr/communes?codeDepartement=${code}&fields=nom,centre,population&limit=100`,
-                      ).then((r) => (r.ok ? r.json() : []))
+        const deptShapes = L.geoJSON(
+          sortedFeatures(geo.depts, (code) => DEPT_TO_REGION[code] === regionSel.code),
+          {
+            style: () => style(false),
+            onEachFeature: (feature, layer) => {
+              const code = String(feature.properties?.code ?? '')
+              const name = String(feature.properties?.nom ?? '')
+              layer.bindTooltip(name, {
+                sticky: true,
+                direction: 'top',
+                className: 'region-tooltip',
+              })
+              const frame = cachedAreaFrame(`dept:${code}`, layer)
+              if (frame) areaItems.push({ frame, name, kind: 'dept' })
+              layer.on('mouseover', hoverIn)
+              layer.on('mouseout', hoverOut)
+              layer.on('click', (e) => {
+                fireSelectFx(name, 'dept', e.containerPoint)
+                setDeptSel({ code, name })
+                setCitySel(null)
+                setLevel('cities')
+                // Le cadrage est assuré par <FitBox> (déclenché par le nouveau cadre).
+                const b = boxOf(layer)
+                setBox(b)
+                setCommunes([])
+                // Toutes les villes du département : liste statique + API officielle,
+                // fusionnées et triées par population décroissante.
+                const merged = new Map<string, Commune>()
+                for (const [nom, lat, lon, pop, dep] of TOP_CITIES) {
+                  if (dep === code)
+                    merged.set(nom.toLowerCase(), { nom, lat, lon, population: pop })
+                }
+                fetch(
+                  `https://geo.api.gouv.fr/departements/${code}/communes?fields=nom,centre,population`,
                 )
-                .then((data: unknown) => {
-                  if (Array.isArray(data)) {
-                    for (const c of data) {
-                      const cc = c as {
-                        nom?: string
-                        centre?: { coordinates?: [number, number] }
-                        population?: number
-                      }
-                      const key = (cc.nom ?? '').toLowerCase()
-                      const lon2 = cc.centre?.coordinates?.[0]
-                      const lat2 = cc.centre?.coordinates?.[1]
-                      if (!key || typeof lat2 !== 'number' || typeof lon2 !== 'number') continue
-                      if (!merged.has(key)) {
-                        merged.set(key, { nom: cc.nom!, lat: lat2, lon: lon2, population: cc.population ?? 0 })
+                  .then((r) => (r.ok ? r.json() : null))
+                  .then((data) =>
+                    // Repli : l'ancien endpoint limité à 100 communes
+                    data && Array.isArray(data)
+                      ? data
+                      : fetch(
+                          `https://geo.api.gouv.fr/communes?codeDepartement=${code}&fields=nom,centre,population&limit=100`,
+                        ).then((r) => (r.ok ? r.json() : [])),
+                  )
+                  .then((data: unknown) => {
+                    if (Array.isArray(data)) {
+                      for (const c of data) {
+                        const cc = c as {
+                          nom?: string
+                          centre?: { coordinates?: [number, number] }
+                          population?: number
+                        }
+                        const key = (cc.nom ?? '').toLowerCase()
+                        const lon2 = cc.centre?.coordinates?.[0]
+                        const lat2 = cc.centre?.coordinates?.[1]
+                        if (!key || typeof lat2 !== 'number' || typeof lon2 !== 'number') continue
+                        if (!merged.has(key)) {
+                          merged.set(key, {
+                            nom: cc.nom!,
+                            lat: lat2,
+                            lon: lon2,
+                            population: cc.population ?? 0,
+                          })
+                        }
                       }
                     }
-                  }
-                  setCommunes([...merged.values()].sort((a, b2) => b2.population - a.population))
-                })
-                .catch(() =>
-                  setCommunes([...merged.values()].sort((a, b2) => b2.population - a.population)),
-                )
-            })
+                    setCommunes([...merged.values()].sort((a, b2) => b2.population - a.population))
+                  })
+                  .catch(() =>
+                    setCommunes([...merged.values()].sort((a, b2) => b2.population - a.population)),
+                  )
+              })
+            },
           },
-        }).addTo(group)
+        ).addTo(group)
         fadeInShapes(deptShapes)
       } else if (level === 'cities' && deptSel) {
-        // Fond : le département sélectionné
+        // Fond : le département sélectionné — son nom s'affiche aussi (spec).
         const deptBg = L.geoJSON(geo.depts, {
           filter: (f) => String(f.properties?.code ?? '') === deptSel.code,
           style: () => style(true),
+          onEachFeature: (feature, layer) => {
+            const name = String(feature.properties?.nom ?? deptSel.name)
+            const frame = cachedAreaFrame(`dept:${deptSel.code}`, layer)
+            if (frame) areaItems.push({ frame, name, kind: 'dept' })
+          },
         }).addTo(group)
         fadeInShapes(deptBg)
       }
@@ -1170,6 +1317,8 @@ export function RegionsMapInner() {
       setFilter({ type: 'city', name: citySel.nom, lat: citySel.lat, lon: citySel.lon })
       fireCelebration(citySel.nom)
       toast.success(t('map_validated'), `${citySel.nom} — ${t('map_validated_desc')}`)
+      // Laisse le temps au toast puis on revient sur la page d'accueil.
+      setTimeout(() => onValidated?.(), 750)
       return
     }
     if (!box) return
@@ -1183,10 +1332,12 @@ export function RegionsMapInner() {
       setFilter({ type: 'region', name: regionSel.name, bbox })
       fireCelebration(regionSel.name)
       toast.success(t('map_validated'), `${regionSel.name} — ${t('map_validated_desc')}`)
+      setTimeout(() => onValidated?.(), 750)
     } else if (level === 'cities' && deptSel) {
       setFilter({ type: 'dept', name: deptSel.name, bbox })
       fireCelebration(deptSel.name)
       toast.success(t('map_validated'), `${deptSel.name} — ${t('map_validated_desc')}`)
+      setTimeout(() => onValidated?.(), 750)
     }
   }
 
@@ -1222,7 +1373,7 @@ export function RegionsMapInner() {
   const canValidate = level === 'cities' ? !!citySel || !!box : !!box
 
   return (
-    <div className="rounded-2xl border border-border bg-card/60 p-4">
+    <div className="flex h-full min-h-0 flex-col rounded-2xl border border-border bg-card/60 p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-bold text-fg-muted">
           <Crosshair className="h-4 w-4 text-primary-600" aria-hidden />
@@ -1237,21 +1388,6 @@ export function RegionsMapInner() {
           )}
           <Button variant="outline" size="sm" onClick={useGps}>
             <Crosshair className="h-3.5 w-3.5" aria-hidden /> GPS
-          </Button>
-          <Button
-            size="sm"
-            disabled={!canValidate}
-            onClick={validate}
-            className={cn(
-              'transition-transform',
-              celebrate && 'scale-105 bg-success-600 from-success-600 via-success-600 to-success-600 shadow-glow',
-            )}
-          >
-            <Check
-              className={cn('h-3.5 w-3.5', celebrate && 'animate-[validate-pop_.5s_ease-out]')}
-              aria-hidden
-            />
-            {celebrate ? t('map_validated_btn') : t('map_validate')}
           </Button>
           <Button
             variant="ghost"
@@ -1269,13 +1405,35 @@ export function RegionsMapInner() {
 
       <div
         className={cn(
-          'relative h-80 overflow-hidden rounded-xl border border-border transition-colors sm:h-96',
+          'relative flex min-h-[260px] flex-1 overflow-hidden rounded-xl border border-border transition-colors',
           celebrate && 'validate-flash border-success-500',
         )}
       >
+        {/* Valider, en bas à droite de la carte (spec). */}
+        {!loading && !error && (
+          <Button
+            size="sm"
+            disabled={!canValidate}
+            onClick={validate}
+            className={cn(
+              'absolute bottom-3 right-3 z-[900] shadow-lg transition-transform',
+              celebrate &&
+                'scale-105 bg-success-600 from-success-600 via-success-600 to-success-600 shadow-glow',
+            )}
+          >
+            <Check
+              className={cn('h-3.5 w-3.5', celebrate && 'animate-[validate-pop_.5s_ease-out]')}
+              aria-hidden
+            />
+            {celebrate ? t('map_validated_btn') : t('map_validate')}
+          </Button>
+        )}
         {loading && (
           <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-bg/70">
-            <Loader2 className="h-7 w-7 animate-spin text-primary-600" aria-label="Chargement de la carte" />
+            <Loader2
+              className="h-7 w-7 animate-spin text-primary-600"
+              aria-label="Chargement de la carte"
+            />
           </div>
         )}
         {error ? (
@@ -1352,7 +1510,10 @@ export function RegionsMapInner() {
             aria-live="polite"
           >
             <span className="validate-ripple absolute h-32 w-32 rounded-full" aria-hidden />
-            <span className="validate-ripple absolute h-32 w-32 rounded-full [animation-delay:.35s]" aria-hidden />
+            <span
+              className="validate-ripple absolute h-32 w-32 rounded-full [animation-delay:.35s]"
+              aria-hidden
+            />
             <span className="validate-badge">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/25">
                 <Check className="h-4 w-4" strokeWidth={3.5} aria-hidden />
