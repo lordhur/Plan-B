@@ -170,7 +170,6 @@ nav * {
   user-select: none;
 }
 
-
 /* ============================================================
    Leaflet — ajustements thème sombre
    ============================================================ */
@@ -242,17 +241,34 @@ nav * {
 
 /* --- Blobs d'arrière-plan (dérive très lente) --- */
 @keyframes aurora-drift-1 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33% { transform: translate3d(6vw, -4vh, 0) scale(1.15); }
-  66% { transform: translate3d(-4vw, 5vh, 0) scale(0.95); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(6vw, -4vh, 0) scale(1.15);
+  }
+  66% {
+    transform: translate3d(-4vw, 5vh, 0) scale(0.95);
+  }
 }
 @keyframes aurora-drift-2 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
-  50% { transform: translate3d(-7vw, 6vh, 0) scale(0.9); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-7vw, 6vh, 0) scale(0.9);
+  }
 }
 @keyframes aurora-drift-3 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(0.95) rotate(0deg); }
-  50% { transform: translate3d(5vw, 4vh, 0) scale(1.2) rotate(12deg); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.95) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(5vw, 4vh, 0) scale(1.2) rotate(12deg);
+  }
 }
 .aurora-blob {
   position: absolute;
@@ -261,10 +277,18 @@ nav * {
   opacity: 0.5;
   will-change: transform;
 }
-.dark .aurora-blob { opacity: 0.38; }
-.aurora-blob-1 { animation: aurora-drift-1 44s ease-in-out infinite; }
-.aurora-blob-2 { animation: aurora-drift-2 58s ease-in-out infinite; }
-.aurora-blob-3 { animation: aurora-drift-3 72s ease-in-out infinite; }
+.dark .aurora-blob {
+  opacity: 0.38;
+}
+.aurora-blob-1 {
+  animation: aurora-drift-1 44s ease-in-out infinite;
+}
+.aurora-blob-2 {
+  animation: aurora-drift-2 58s ease-in-out infinite;
+}
+.aurora-blob-3 {
+  animation: aurora-drift-3 72s ease-in-out infinite;
+}
 
 /* Grain très léger (SVG turbulence) */
 .aurora-grain {
@@ -287,8 +311,14 @@ nav * {
 
 /* Reflet : une bande de lumière balaie toute la longueur de l'encart au survol */
 @keyframes sheen-sweep-once {
-  0% { opacity: 1; transform: translateX(-140%) skewX(-18deg); }
-  100% { opacity: 1; transform: translateX(280%) skewX(-18deg); }
+  0% {
+    opacity: 1;
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(280%) skewX(-18deg);
+  }
 }
 .sheen-hover::after,
 .sheen-auto::after {
@@ -301,12 +331,7 @@ nav * {
   pointer-events: none;
   opacity: 0;
   z-index: 30;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(255 255 255 / 0.22),
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22), transparent);
   transform: translateX(-140%) skewX(-18deg);
 }
 .sheen-hover:hover::after,
@@ -328,23 +353,26 @@ nav * {
   pointer-events: none;
   z-index: -1;
 }
-.lift-shadow:hover::before { opacity: 1; }
+.lift-shadow:hover::before {
+  opacity: 1;
+}
 
 /* --- Ken Burns : respiration lente des images de couverture --- */
 @keyframes ken-burns {
-  from { transform: scale(1) translate3d(0, 0, 0); }
-  to { transform: scale(1.09) translate3d(1.2%, -1.2%, 0); }
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.09) translate3d(1.2%, -1.2%, 0);
+  }
 }
-.ken-burns { animation: ken-burns 26s ease-in-out infinite alternate; }
+.ken-burns {
+  animation: ken-burns 26s ease-in-out infinite alternate;
+}
 
 /* --- Titre dégradé --- */
 .text-gradient {
-  background-image: linear-gradient(
-    100deg,
-    rgb(124 58 237),
-    rgb(6 182 212) 55%,
-    rgb(249 115 22)
-  );
+  background-image: linear-gradient(100deg, rgb(124 58 237), rgb(6 182 212) 55%, rgb(249 115 22));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -408,7 +436,9 @@ nav * {
   .sheen-auto::after {
     display: none;
   }
-  .lift-shadow::before { transition: none; }
+  .lift-shadow::before {
+    transition: none;
+  }
 }
 
 /* Carte : noms de villes en TEXTE CONTOUR (pas de pastille pleine) + point.
@@ -449,9 +479,12 @@ nav * {
   text-align: center;
   pointer-events: none;
   text-shadow:
-    -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff,
-    -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff,
-    0 0 4px #fff, 0 1px 4px rgba(15, 23, 42, 0.28);
+    -1.5px -1.5px 0 #fff,
+    1.5px -1.5px 0 #fff,
+    -1.5px 1.5px 0 #fff,
+    1.5px 1.5px 0 #fff,
+    0 0 4px #fff,
+    0 1px 4px rgba(15, 23, 42, 0.28);
 }
 .area-label .area-name.region {
   text-transform: uppercase;
@@ -475,13 +508,27 @@ nav * {
 
 /* Halo : anneau fin qui s'ouvre et s'efface (aucune répétition, aucun rebond). */
 @keyframes map-halo {
-  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.55; }
-  55% { opacity: 0.28; }
-  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.55;
+  }
+  55% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
 }
 @keyframes map-halo-core {
-  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.75; }
-  100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.2);
+    opacity: 0;
+  }
 }
 .map-halo {
   position: absolute;
@@ -515,19 +562,47 @@ nav * {
 }
 
 /* Couleur et taille par niveau : plus serré pour une ville (précision du clic) */
-.map-halo.region { color: #8b5cf6; }
-.map-halo.dept { color: #3b82f6; }
-.map-halo.city { color: #10b981; }
-.map-halo.position { color: #0ea5e9; }
-.map-halo.city, .map-halo.position { width: 88px; height: 88px; }
-.map-halo-core.city, .map-halo-core.position { width: 16px; height: 16px; }
+.map-halo.region {
+  color: #8b5cf6;
+}
+.map-halo.dept {
+  color: #3b82f6;
+}
+.map-halo.city {
+  color: #10b981;
+}
+.map-halo.position {
+  color: #0ea5e9;
+}
+.map-halo.city,
+.map-halo.position {
+  width: 88px;
+  height: 88px;
+}
+.map-halo-core.city,
+.map-halo-core.position {
+  width: 16px;
+  height: 16px;
+}
 
 /* Légende : pastille de verre en bas de la carte */
 @keyframes map-caption-life {
-  0% { transform: translate(-50%, 12px); opacity: 0; }
-  12% { transform: translate(-50%, 0); opacity: 1; }
-  84% { transform: translate(-50%, 0); opacity: 1; }
-  100% { transform: translate(-50%, 0); opacity: 0; }
+  0% {
+    transform: translate(-50%, 12px);
+    opacity: 0;
+  }
+  12% {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  84% {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 0);
+    opacity: 0;
+  }
 }
 .map-caption {
   position: absolute;
@@ -572,16 +647,30 @@ nav * {
   text-overflow: ellipsis;
 }
 /* Seul le point prend la couleur du niveau : le texte reste blanc */
-.map-caption .map-caption-dot { background: #e2e8f0; }
-.map-caption.region .map-caption-dot { background: #c4b5fd; }
-.map-caption.dept .map-caption-dot { background: #93c5fd; }
-.map-caption.city .map-caption-dot { background: #6ee7b7; }
-.map-caption.position .map-caption-dot { background: #7dd3fc; }
+.map-caption .map-caption-dot {
+  background: #e2e8f0;
+}
+.map-caption.region .map-caption-dot {
+  background: #c4b5fd;
+}
+.map-caption.dept .map-caption-dot {
+  background: #93c5fd;
+}
+.map-caption.city .map-caption-dot {
+  background: #6ee7b7;
+}
+.map-caption.position .map-caption-dot {
+  background: #7dd3fc;
+}
 
 /* Entrée en fondu décalé des zones du nouveau niveau */
 @keyframes map-shape-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .map-shape-in {
   animation: map-shape-in 0.4s ease-out both;
@@ -653,18 +742,39 @@ nav * {
 
 /* Animation de confirmation après « Valider » */
 @keyframes validate-pop {
-  0% { transform: scale(0.4); opacity: 0; }
-  55% { transform: scale(1.12); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 @keyframes validate-ripple {
-  0% { transform: scale(0.35); opacity: 0.8; }
-  100% { transform: scale(2.8); opacity: 0; }
+  0% {
+    transform: scale(0.35);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
 }
 @keyframes validate-flash {
-  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.9); }
-  60% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.25); }
-  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.9);
+  }
+  60% {
+    box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.25);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
 }
 .validate-badge {
   position: relative;
@@ -717,7 +827,9 @@ nav * {
   margin-right: 4px;
   border-radius: 9999px;
   background: #7c3aed;
-  box-shadow: 0 0 0 1.5px #fff, 0 1px 3px rgba(15, 23, 42, 0.6);
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 1px 3px rgba(15, 23, 42, 0.6);
 }
 .city-outline-label .city-name {
   display: inline-block;
@@ -727,9 +839,12 @@ nav * {
   color: #0f172a;
   vertical-align: middle;
   text-shadow:
-    -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff,
-    -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff,
-    0 0 3px #fff, 0 1px 4px rgba(15, 23, 42, 0.35);
+    -1.5px -1.5px 0 #fff,
+    1.5px -1.5px 0 #fff,
+    -1.5px 1.5px 0 #fff,
+    1.5px 1.5px 0 #fff,
+    0 0 3px #fff,
+    0 1px 4px rgba(15, 23, 42, 0.35);
   pointer-events: auto;
   cursor: pointer;
 }
@@ -745,9 +860,12 @@ nav * {
   color: #7c3aed;
   font-weight: 900;
   text-shadow:
-    -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff,
-    -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff,
-    0 0 3px #fff, 0 1px 5px rgba(124, 58, 237, 0.5);
+    -1.5px -1.5px 0 #fff,
+    1.5px -1.5px 0 #fff,
+    -1.5px 1.5px 0 #fff,
+    1.5px 1.5px 0 #fff,
+    0 0 3px #fff,
+    0 1px 5px rgba(124, 58, 237, 0.5);
 }
 .region-tooltip {
   background: rgba(15, 23, 42, 0.85);
@@ -775,7 +893,7 @@ nav * {
   background: rgb(var(--pill-bg));
   box-shadow:
     0 8px 18px -4px rgba(15, 23, 42, 0.22),
-    0 2px 5px rgba(15, 23, 42, 0.10),
+    0 2px 5px rgba(15, 23, 42, 0.1),
     0 0 0 1px rgba(15, 23, 42, 0.05);
 }
 .home-pill-inner {
@@ -871,14 +989,22 @@ nav * {
 }
 
 @keyframes communityPanelIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .community-panel-in {
   animation: communityPanelIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .community-panel-in { animation: none; }
+  .community-panel-in {
+    animation: none;
+  }
 }
 
 /* ============================================================
@@ -1031,15 +1157,31 @@ nav * {
    Onglet Accueil — animation de « clic » à chaque appui
    ============================================================ */
 @keyframes homeTap {
-  0% { transform: scale(1); }
-  25% { transform: scale(0.88); }
-  55% { transform: scale(1.09); }
-  78% { transform: scale(0.97); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(0.88);
+  }
+  55% {
+    transform: scale(1.09);
+  }
+  78% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 @keyframes homeRing {
-  0% { opacity: 0.55; transform: scale(0.9); }
-  100% { opacity: 0; transform: scale(1.45); }
+  0% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
 }
 .animate-home-ring {
   background: rgba(249, 115, 22, 0.22);
@@ -1089,11 +1231,18 @@ nav * {
   animation: weatherFloat 3s ease-in-out infinite;
 }
 @keyframes weatherFloat {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(-3px) rotate(4deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(4deg);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .weather-anim { animation: none; }
+  .weather-anim {
+    animation: none;
+  }
 }
 
 /* Fluidité : rendu différé des cartes hors écran (moins de travail au scroll) */
@@ -1107,6 +1256,48 @@ nav * {
 }
 /* Fond de chargement des images DISTANTES uniquement : le logo et les
    visuels locaux (PNG transparents) ne doivent jamais recevoir de fond. */
-img[src^='http'], img[src^='//'], img[src^='/api/'] {
+img[src^='http'],
+img[src^='//'],
+img[src^='/api/'] {
   background-color: rgba(100, 116, 139, 0.08);
+}
+
+/* ------------------------------------------------------------------ *
+ * Page carte (1re page) : PAS de barre de navigation en bas.          *
+ * Elle réapparaît avec une animation dès l'arrivée sur l'accueil      *
+ * après « Valider » (data-mapview posé par LandingPage sur <html>).   *
+ * ------------------------------------------------------------------ */
+html[data-mapview='1'] .mobile-tabbar {
+  display: none;
+}
+
+html[data-mapview='0'] .mobile-tabbar {
+  animation: tabbar-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tabbar-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Arrivée sur la page d'accueil (après validation de la zone). */
+.landing-arrive {
+  animation: landing-arrive 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes landing-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

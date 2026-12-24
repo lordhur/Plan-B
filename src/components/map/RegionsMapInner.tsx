@@ -1373,8 +1373,8 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
   const canValidate = level === 'cities' ? !!citySel || !!box : !!box
 
   return (
-    <div className="flex h-full min-h-0 flex-col rounded-2xl border border-border bg-card/60 p-4">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <div className="flex h-full min-h-0 flex-col rounded-2xl border border-border bg-card/60 p-3 sm:p-4">
+      <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-bold text-fg-muted">
           <Crosshair className="h-4 w-4 text-primary-600" aria-hidden />
           {title}
@@ -1405,7 +1405,7 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
 
       <div
         className={cn(
-          'relative flex min-h-[260px] flex-1 overflow-hidden rounded-xl border border-border transition-colors',
+          'relative flex min-h-[180px] flex-1 overflow-hidden rounded-xl border border-border transition-colors sm:min-h-[260px]',
           celebrate && 'validate-flash border-success-500',
         )}
       >
@@ -1525,7 +1525,7 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
       </div>
 
       {/* Jauge : nombre de kilomètres autour de la ville / de ma position (spec) */}
-      <div className="mt-2.5 rounded-xl border border-border bg-bg-secondary/70 px-3 py-2.5">
+      <div className="mt-2.5 shrink-0 rounded-xl border border-border bg-bg-secondary/70 px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="radius-km"
@@ -1556,14 +1556,15 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
           <span>100</span>
           <span>{MAX_RADIUS_KM} km</span>
         </div>
-        <p className="mt-1 text-center text-[10px] leading-snug text-fg-muted">
+        <p className="mt-1 hidden text-center text-[10px] leading-snug text-fg-muted sm:block">
           {filter?.type === 'region' || filter?.type === 'dept'
             ? t('map_radius_zone_hint')
             : t('map_radius_hint')}
         </p>
       </div>
 
-      <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] text-fg-muted">
+      {/* Rappel du niveau + astuce : inutile sur mobile (le titre suffit). */}
+      <p className="mt-1.5 hidden shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] text-fg-muted sm:flex">
         <span>
           {level === 'regions'
             ? t('map_lvl_regions')
