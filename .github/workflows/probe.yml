@@ -1,0 +1,50 @@
+# Sonde de vérification prod — déclenchée à la main depuis la branche
+# de l'agent (ref = branche). Utilise le secret APP_GATE_APK pour
+# tester le verrou sans jamais afficher la valeur (masquée dans les logs).
+name: Probe prod (verrou)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Requêtes de vérification
+        env:
+          KEY: ${{ secrets.APP_GATE_APK }}
+        run: |
+          BASE=https://www.planbapp.net
+          echo "===== 1. Sans clé : doit être 403 + page FR ====="
+          curl -sS -D /tmp/h1 -o /tmp/b1 -w 'code=%{http_code}\n' "$BASE/"
+          grep -iE '^(HTTP/|x-robots-tag|x-frame-options|cache-control|content-security-policy)' /tmp/h1
+          grep -o 'acc[eè]s en pr[eé]paration' /tmp/b1 | head -1
+
+          echo "===== 2. Clé APK : doit être 200 + cookie planb_gate ====="
+          curl -sS -c /tmp/jar -D /tmp/h2 -o /tmp/b2 -w 'code=%{http_code}\n' "$BASE/?k=$KEY"
+          grep -iE '^(HTTP/|set-cookie: planb_gate|x-frame-options|cache-control)' /tmp/h2
+          echo "titre: $(grep -o '<title>[^<]*' /tmp/b2 | head -1)"
+
+          echo "===== 3. Requête suivante avec le cookie : doit être 200 ====="
+          curl -sS -b /tmp/jar -o /dev/null -w 'code=%{http_code}\n' "$BASE/"
+
+          echo "===== 4. Mauvaise clé : doit être 403 ====="
+          curl -sS -o /dev/null -w 'code=%{http_code}\n' "$BASE/?k=wrongkey123"
+
+          echo "===== 5. robots.txt (exempt) : 200 + disallow ====="
+          curl -sS -w '\ncode=%{http_code}\n' "$BASE/robots.txt"
+
+          echo "===== 6. build-id sans clé : 403 ====="
+          curl -sS -o /dev/null -w 'code=%{http_code}\n' "$BASE/api/build-id"
+
+          echo "===== 7. build-id avec clé : 200 + build-id ====="
+          curl -sS -w '\ncode=%{http_code}\n' "$BASE/api/build-id?k=$KEY"
+
+          echo "===== 8. OAuth start (exempt) : ne doit PAS être 403 ====="
+          curl -sS -o /dev/null -w 'code=%{http_code} redirect=%{redirect_url}\n' "$BASE/api/oauth/google/start"
+
+          echo "===== 9. /login sans clé : 403 ====="
+          curl -sS -o /dev/null -w 'code=%{http_code}\n' "$BASE/login"
+
+          echo "===== 10. headers sécurité sur page débloquée ====="
+          curl -sS -I "$BASE/?k=$KEY" | grep -iE '^(x-content-type-options|referrer-policy|permissions-policy|strict-transport-security)'
