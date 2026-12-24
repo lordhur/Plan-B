@@ -1,0 +1,20 @@
+OK   1 accueil sans clé → 403
+OK   1b x-robots-tag: noindex
+OK   1c page 403 FR
+FAIL 2 accueil avec clé APK → obtenu 403, attendu 200
+FAIL 2b cookie
+OK   2c page réelle (titre)
+FAIL 3 navigation avec cookie → obtenu 403, attendu 200
+OK   4 mauvaise clé → 403
+OK   5 robots.txt exempt → 200
+OK   5b robots disallow /
+OK   6 build-id sans clé → 403
+FAIL 7 build-id avec clé → obtenu 403, attendu 200
+FAIL 7b build-id body
+OK   8 OAuth start → 307 (exempté)
+OK   9 /login sans clé → 403
+OK   10 sitemap bloqué → 403
+OK   11 nosniff
+OK   11b HSTS
+OK   11c X-Frame-Options DENY
+=== exit=1 ===
