@@ -5,6 +5,9 @@ name: Probe prod (verrou)
 
 on:
   workflow_dispatch:
+  push:
+    branches: ['arena/baa26642-plan-b']
+    paths: ['.github/workflows/probe.yml']
 
 jobs:
   probe:
