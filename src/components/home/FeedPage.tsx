@@ -1,6 +1,6 @@
 'use client'
 
-import { Camera, Compass, MapPin, Sparkles, Video, X } from 'lucide-react'
+import { Camera, Compass, LogIn, MapPin, Sparkles, Video, X } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { trpc } from '@/lib/trpc'
@@ -70,8 +70,15 @@ export function FeedPage() {
     { enabled: !zoneBox },
   )
 
-  // Fiche de présentation rotative (20 s, départ aléatoire)
-  const introCards = trpc.introCards.list.useQuery()
+  // Fiche de présentation rotative (20 s, départ aléatoire) — priorité aux
+  // fiches de la zone validée (région / département / rayon autour de la ville).
+  const introCards = trpc.introCards.list.useQuery({
+    geo: zoneBox
+      ? { bbox: zoneBox.bbox }
+      : filter?.type === 'city'
+        ? { lat: filter.lat, lon: filter.lon, radiusKm }
+        : undefined,
+  })
   const introList = introCards.data ?? []
   const [introIndex, setIntroIndex] = useState(() => Math.floor(Math.random() * 100))
   useEffect(() => {
@@ -119,23 +126,38 @@ export function FeedPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
+      {/* Visiteur : l'accueil réel est le fil — voir les plans et les fiches
+          de sa zone est possible sans compte ; s'inscrire pour agir. */}
+      {!isAuthenticated && !userLoading && (
+        <section className="rounded-3xl border border-border bg-card/70 px-4 py-4 sm:px-6">
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary-600">Plan B</p>
+          <h1 className="mt-1 text-lg font-extrabold tracking-tight sm:text-xl">
+            {t('landing_baseline')}
+          </h1>
+          <p className="mt-1 hidden max-w-2xl text-sm text-fg-muted sm:block">{t('landing_sub')}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button asChild size="sm">
+              <Link href="/register">
+                <Sparkles className="h-4 w-4" aria-hidden />
+                {t('feed_create_account')}
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/login">
+                <LogIn className="h-4 w-4" aria-hidden />
+                {t('auth_login_title')}
+              </Link>
+            </Button>
+          </div>
+        </section>
+      )}
+
       {/* En-tête de bienvenue — masqué sur mobile : la maquette démarre sur les stories */}
       <section aria-label="Bienvenue" className="hidden md:block">
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           {isAuthenticated && firstName ? `${greeting}, ${firstName} 👋` : `${greeting} 👋`}
         </h1>
         <p className="mt-1 text-fg-muted">Qu’est-ce qu’on fait aujourd’hui ?</p>
-
-        {!isAuthenticated && !userLoading && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button asChild>
-              <Link href="/register">{t('feed_create_account')}</Link>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link href="/events/calendar">{t('feed_see_plans')}</Link>
-            </Button>
-          </div>
-        )}
       </section>
 
       {/* Stories (24 h) — moi + mes amis, juste sous l'en-tête */}

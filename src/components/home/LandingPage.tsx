@@ -10,6 +10,7 @@ import { useLang } from '@/lib/i18n'
 import { syncGeoFromStorage, useLocationFilter } from '@/lib/locationFilter'
 import { Button } from '@/components/ui/button'
 import { FranceMap } from '@/components/map/FranceMap'
+import { FeedPage } from '@/components/home/FeedPage'
 
 /**
  * VRAIE PAGE D'ACCUEIL (visiteurs non connectés) — présentation et la carte
@@ -70,15 +71,21 @@ export function LandingPage() {
 
   const mapVisible = phase === 'shown' || phase === 'leaving'
 
+  // Zone déjà validée → l'accueil RÉEL est le fil d'actualité (plans de la
+  // zone, fiches de présentation, dernière activité) — consultable sans
+  // compte ; les actions (postuler, répondre) demandent l'inscription.
+  if (phase === 'gone') {
+    return (
+      <div className="landing-arrive">
+        <FeedPage />
+      </div>
+    )
+  }
+
   return (
     <div className="mx-auto flex h-[calc(100dvh-var(--nav-h,4.5rem)-var(--bottom-nav-h,0px)-3rem)] max-w-5xl flex-col overflow-hidden">
-      {/* Présentation compacte — réapparaît en animation à l'arrivée */}
-      <section
-        className={cn(
-          'flex-none rounded-3xl border border-border bg-card/70 px-4 py-3 sm:px-6 sm:py-4',
-          phase === 'gone' && 'landing-arrive',
-        )}
-      >
+      {/* Présentation compacte */}
+      <section className="flex-none rounded-3xl border border-border bg-card/70 px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary-600">

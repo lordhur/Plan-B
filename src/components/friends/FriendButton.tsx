@@ -1,9 +1,11 @@
 'use client'
 
 import { UserPlus, UserCheck, UserMinus, UserX, Loader2 } from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { trpc } from '@/lib/trpc'
+import { useCurrentUser } from '@/lib/session'
 import { toast } from '@/components/ui/toast'
 
 export type FriendStatus = 'none' | 'friends' | 'pending_out' | 'pending_in' | 'self'
@@ -31,7 +33,19 @@ export function FriendButton({
   className,
 }: FriendButtonProps) {
   const utils = trpc.useUtils()
-  const statusQuery = trpc.friends.status.useQuery({ userId })
+  const router = useRouter()
+  const pathname = usePathname()
+  const { isAuthenticated } = useCurrentUser()
+  // Demander/accepter un ami = acte réservé aux membres inscrits (spec) :
+  // un visiteur est redirigé vers l'inscription en conservant sa page.
+  const gate = (run: () => void) => () => {
+    if (!isAuthenticated) {
+      router.push(`/register?next=${encodeURIComponent(pathname)}`)
+      return
+    }
+    run()
+  }
+  const statusQuery = trpc.friends.status.useQuery({ userId }, { enabled: isAuthenticated })
   const status: FriendStatus = statusQuery.data?.status ?? 'none'
   const requestId =
     statusQuery.data && 'requestId' in statusQuery.data ? statusQuery.data.requestId : undefined
@@ -91,7 +105,7 @@ export function FriendButton({
         size={size}
         disabled={busy}
         className={cn('text-emerald-600 hover:text-emerald-700 dark:text-emerald-400', className)}
-        onClick={() => remove.mutate({ userId })}
+        onClick={gate(() => remove.mutate({ userId }))}
         aria-label="Retirer de mes amis"
         title="Retirer de mes amis"
       >
@@ -109,7 +123,7 @@ export function FriendButton({
         size={size}
         disabled={busy || !requestId}
         className={cn('text-muted-foreground', className)}
-        onClick={() => requestId && cancel.mutate({ requestId })}
+        onClick={gate(() => requestId && cancel.mutate({ requestId }))}
         aria-label="Annuler la demande d’ami"
       >
         {spinner ?? <UserX aria-hidden className="h-4 w-4" />}
@@ -125,7 +139,7 @@ export function FriendButton({
           size={size}
           disabled={busy || !requestId}
           className="bg-primary/15 text-primary hover:bg-primary/25"
-          onClick={() => requestId && accept.mutate({ requestId })}
+          onClick={gate(() => requestId && accept.mutate({ requestId }))}
           aria-label="Accepter la demande d’ami"
         >
           {spinner ?? <UserCheck aria-hidden className="h-4 w-4" />}
@@ -135,7 +149,7 @@ export function FriendButton({
           variant="ghost"
           size={size}
           disabled={busy || !requestId}
-          onClick={() => requestId && decline.mutate({ requestId })}
+          onClick={gate(() => requestId && decline.mutate({ requestId }))}
           aria-label="Refuser la demande d’ami"
         >
           <UserX aria-hidden className="h-4 w-4" />
@@ -150,7 +164,7 @@ export function FriendButton({
       size={size}
       disabled={busy}
       className={className}
-      onClick={() => send.mutate({ userId })}
+      onClick={gate(() => send.mutate({ userId }))}
     >
       {spinner ?? <UserPlus aria-hidden className="h-4 w-4" />}
       {showLabel && <span className="ml-1.5">Ajouter</span>}

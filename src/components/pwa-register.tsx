@@ -33,6 +33,32 @@ export function PWARegister() {
         })
       })
       .catch((err) => console.error('[PWA] Échec enregistrement SW :', err))
+
+    // Mise à jour SANS réinstaller l'application : à chaque chargement et à
+    // chaque retour au premier plan (onglet ou WebView), on compare l'identifiant
+    // de build — s'il a changé, une recharge unique sert la dernière version.
+    const checkBuild = async () => {
+      try {
+        const res = await fetch('/api/build-id', { cache: 'no-store' })
+        if (!res.ok) return
+        const { id } = (await res.json()) as { id?: string }
+        if (!id) return
+        const known = localStorage.getItem('planb_build')
+        localStorage.setItem('planb_build', id)
+        if (known && known !== id) {
+          const last = Number(sessionStorage.getItem('planb_build_reload') || 0)
+          if (Date.now() - last < 60_000) return // anti-boucle
+          sessionStorage.setItem('planb_build_reload', String(Date.now()))
+          window.location.reload()
+        }
+      } catch {
+        /* hors ligne : on réessaiera au prochain retour */
+      }
+    }
+    void checkBuild()
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void checkBuild()
+    })
   }, [])
 
   return null

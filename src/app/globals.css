@@ -478,13 +478,11 @@ nav * {
   letter-spacing: 0.02em;
   text-align: center;
   pointer-events: none;
-  text-shadow:
-    -1.5px -1.5px 0 #fff,
-    1.5px -1.5px 0 #fff,
-    -1.5px 1.5px 0 #fff,
-    1.5px 1.5px 0 #fff,
-    0 0 4px #fff,
-    0 1px 4px rgba(15, 23, 42, 0.28);
+  /* Contour blanc CONTINU et lisse : trait de glyphe (joins arrondis) sous
+     le remplissage — plus d'escalier comme avec les ombres en décalage. */
+  -webkit-text-stroke: 3px #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
 }
 .area-label .area-name.region {
   text-transform: uppercase;
@@ -838,13 +836,10 @@ nav * {
   white-space: nowrap;
   color: #0f172a;
   vertical-align: middle;
-  text-shadow:
-    -1.5px -1.5px 0 #fff,
-    1.5px -1.5px 0 #fff,
-    -1.5px 1.5px 0 #fff,
-    1.5px 1.5px 0 #fff,
-    0 0 3px #fff,
-    0 1px 4px rgba(15, 23, 42, 0.35);
+  /* Même contour blanc lisse que les noms de zones (spec). */
+  -webkit-text-stroke: 3px #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
   pointer-events: auto;
   cursor: pointer;
 }
@@ -859,13 +854,9 @@ nav * {
 .city-outline-label .city-name.sel {
   color: #7c3aed;
   font-weight: 900;
-  text-shadow:
-    -1.5px -1.5px 0 #fff,
-    1.5px -1.5px 0 #fff,
-    -1.5px 1.5px 0 #fff,
-    1.5px 1.5px 0 #fff,
-    0 0 3px #fff,
-    0 1px 5px rgba(124, 58, 237, 0.5);
+  -webkit-text-stroke: 3px #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 5px rgba(124, 58, 237, 0.5);
 }
 .region-tooltip {
   background: rgba(15, 23, 42, 0.85);
