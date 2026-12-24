@@ -1,6 +1,7 @@
-# Sonde de vérification prod — déclenchée à la main depuis la branche
-# de l'agent (ref = branche). Utilise le secret APP_GATE_APK pour
-# tester le verrou sans jamais afficher la valeur (masquée dans les logs).
+# Sonde de vérification prod (verrou) — assertions : le run n'est
+# « success » que SI TOUT est conforme. Les détails sont déposés dans
+# probe-results.txt sur la branche (les logs sont inaccessibles au
+# sandbox). La clé est lue dans les secrets (masquée dans les logs).
 name: Probe prod (verrou)
 
 on:
@@ -9,45 +10,80 @@ on:
     branches: ['arena/baa26642-plan-b']
     paths: ['.github/workflows/probe.yml']
 
+permissions:
+  contents: write
+
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Requêtes de vérification
+      - uses: actions/checkout@v4
+
+      - name: Requêtes + assertions
         env:
           KEY: ${{ secrets.APP_GATE_APK }}
         run: |
+          set -u
           BASE=https://www.planbapp.net
-          echo "===== 1. Sans clé : doit être 403 + page FR ====="
-          curl -sS -D /tmp/h1 -o /tmp/b1 -w 'code=%{http_code}\n' "$BASE/"
-          grep -iE '^(HTTP/|x-robots-tag|x-frame-options|cache-control|content-security-policy)' /tmp/h1
-          grep -o 'acc[eè]s en pr[eé]paration' /tmp/b1 | head -1
+          R=/tmp/results.txt
+          : > $R
+          fail=0
+          chk () { # chk <n°> <attendu> <obtenu> <libellé>
+            if [ "$2" = "$3" ]; then echo "OK   $1 $4 → $3" >> $R;
+            else echo "FAIL $1 $4 → obtenu $3, attendu $2" >> $R; fail=1; fi
+          }
 
-          echo "===== 2. Clé APK : doit être 200 + cookie planb_gate ====="
-          curl -sS -c /tmp/jar -D /tmp/h2 -o /tmp/b2 -w 'code=%{http_code}\n' "$BASE/?k=$KEY"
-          grep -iE '^(HTTP/|set-cookie: planb_gate|x-frame-options|cache-control)' /tmp/h2
-          echo "titre: $(grep -o '<title>[^<]*' /tmp/b2 | head -1)"
+          c=$(curl -sS -D /tmp/h1 -o /tmp/b1 -w '%{http_code}' "$BASE/")
+          chk 1 403 "$c" "accueil sans clé"
+          grep -qi 'x-robots-tag: noindex' /tmp/h1 && echo "OK   1b x-robots-tag: noindex" >> $R || { echo "FAIL 1b x-robots-tag" >> $R; fail=1; }
+          grep -qi 'accès en préparation' /tmp/b1 && echo "OK   1c page 403 FR" >> $R || { echo "FAIL 1c page 403 FR" >> $R; fail=1; }
 
-          echo "===== 3. Requête suivante avec le cookie : doit être 200 ====="
-          curl -sS -b /tmp/jar -o /dev/null -w 'code=%{http_code}\n' "$BASE/"
+          c=$(curl -sS -c /tmp/jar -D /tmp/h2 -o /tmp/b2 -w '%{http_code}' "$BASE/?k=$KEY")
+          chk 2 200 "$c" "accueil avec clé APK"
+          grep -qi 'set-cookie: planb_gate=' /tmp/h2 && echo "OK   2b cookie planb_gate posé" >> $R || { echo "FAIL 2b cookie" >> $R; fail=1; }
+          grep -qi '<title>' /tmp/b2 && echo "OK   2c page réelle (titre)" >> $R || { echo "FAIL 2c titre" >> $R; fail=1; }
 
-          echo "===== 4. Mauvaise clé : doit être 403 ====="
-          curl -sS -o /dev/null -w 'code=%{http_code}\n' "$BASE/?k=wrongkey123"
+          c=$(curl -sS -b /tmp/jar -o /dev/null -w '%{http_code}' "$BASE/")
+          chk 3 200 "$c" "navigation avec cookie"
 
-          echo "===== 5. robots.txt (exempt) : 200 + disallow ====="
-          curl -sS -w '\ncode=%{http_code}\n' "$BASE/robots.txt"
+          c=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/?k=wrongkey123")
+          chk 4 403 "$c" "mauvaise clé"
 
-          echo "===== 6. build-id sans clé : 403 ====="
-          curl -sS -o /dev/null -w 'code=%{http_code}\n' "$BASE/api/build-id"
+          c=$(curl -sS -o /tmp/b5 -w '%{http_code}' "$BASE/robots.txt")
+          chk 5 200 "$c" "robots.txt exempt"
+          grep -qi 'disallow: /' /tmp/b5 && echo "OK   5b robots disallow /" >> $R || { echo "FAIL 5b robots" >> $R; fail=1; }
 
-          echo "===== 7. build-id avec clé : 200 + build-id ====="
-          curl -sS -w '\ncode=%{http_code}\n' "$BASE/api/build-id?k=$KEY"
+          c=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/api/build-id")
+          chk 6 403 "$c" "build-id sans clé"
 
-          echo "===== 8. OAuth start (exempt) : ne doit PAS être 403 ====="
-          curl -sS -o /dev/null -w 'code=%{http_code} redirect=%{redirect_url}\n' "$BASE/api/oauth/google/start"
+          c=$(curl -sS -o /tmp/b7 -w '%{http_code}' "$BASE/api/build-id?k=$KEY")
+          chk 7 200 "$c" "build-id avec clé"
+          grep -q '"id"' /tmp/b7 && echo "OK   7b build-id JSON: $(cat /tmp/b7)" >> $R || { echo "FAIL 7b build-id body" >> $R; fail=1; }
 
-          echo "===== 9. /login sans clé : 403 ====="
-          curl -sS -o /dev/null -w 'code=%{http_code}\n' "$BASE/login"
+          c=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/api/oauth/google/start")
+          if [ "$c" != "403" ]; then echo "OK   8 OAuth start → $c (exempté)" >> $R; else echo "FAIL 8 OAuth start bloqué (403)" >> $R; fail=1; fi
 
-          echo "===== 10. headers sécurité sur page débloquée ====="
-          curl -sS -I "$BASE/?k=$KEY" | grep -iE '^(x-content-type-options|referrer-policy|permissions-policy|strict-transport-security)'
+          c=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/login")
+          chk 9 403 "$c" "/login sans clé"
+
+          c=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/sitemap.xml")
+          chk 10 403 "$c" "sitemap bloqué"
+
+          curl -sS -I "$BASE/?k=$KEY" > /tmp/h11
+          grep -qi 'x-content-type-options: nosniff' /tmp/h11 && echo "OK   11 nosniff" >> $R || { echo "FAIL 11 nosniff" >> $R; fail=1; }
+          grep -qi 'strict-transport-security' /tmp/h11 && echo "OK   11b HSTS" >> $R || { echo "FAIL 11b HSTS" >> $R; fail=1; }
+          grep -qi 'x-frame-options: DENY' /tmp/h11 && echo "OK   11c X-Frame-Options DENY" >> $R || { echo "FAIL 11c XFO" >> $R; fail=1; }
+
+          echo "=== exit=$fail ===" >> $R
+          cat $R
+          exit $fail
+
+      - name: Déposer les résultats sur la branche
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          cp /tmp/results.txt probe-results.txt 2>/dev/null || echo "pas de résultats" > probe-results.txt
+          git add probe-results.txt
+          git commit -m "ci: résultats sonde prod (verrou)" || true
+          git push || true
