@@ -1,3 +1,5 @@
+OK   0 lecture APP_GATE_APK côté Vercel
+OK   0b secret GitHub identique à la valeur Vercel
 OK   1 accueil sans clé → 403
 OK   1b x-robots-tag: noindex
 OK   1c page 403 FR
