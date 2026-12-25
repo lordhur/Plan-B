@@ -12,7 +12,7 @@ const RegionsMapInner = dynamic(() => import('./RegionsMapInner').then((m) => m.
   loading: () => (
     <div className="flex h-full min-h-0 flex-col rounded-2xl border border-border bg-card/60 p-4">
       <Skeleton className="mb-2 h-5 w-48" />
-      <Skeleton className="h-full min-h-[260px] flex-1 rounded-xl" />
+      <Skeleton className="h-full min-h-[200px] flex-1 rounded-xl" />
     </div>
   ),
 })

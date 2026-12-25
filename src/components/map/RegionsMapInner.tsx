@@ -1442,29 +1442,10 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
       <div
         ref={mapWrapRef}
         className={cn(
-          'relative flex min-h-[180px] flex-1 overflow-hidden rounded-xl border border-border transition-colors sm:min-h-[260px]',
+          'relative flex min-h-[140px] flex-1 overflow-hidden rounded-xl border border-border transition-colors sm:min-h-[200px]',
           celebrate && 'validate-flash border-success-500',
         )}
       >
-        {/* Valider, en bas à droite de la carte (spec). */}
-        {!loading && !error && (
-          <Button
-            size="sm"
-            disabled={!canValidate}
-            onClick={validate}
-            className={cn(
-              'absolute bottom-3 right-3 z-[900] shadow-lg transition-transform',
-              celebrate &&
-                'scale-105 bg-success-600 from-success-600 via-success-600 to-success-600 shadow-glow',
-            )}
-          >
-            <Check
-              className={cn('h-3.5 w-3.5', celebrate && 'animate-[validate-pop_.5s_ease-out]')}
-              aria-hidden
-            />
-            {celebrate ? t('map_validated_btn') : t('map_validate')}
-          </Button>
-        )}
         {loading && (
           <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-bg/70">
             <Loader2
@@ -1561,43 +1542,63 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
         )}
       </div>
 
-      {/* Jauge : nombre de kilomètres autour de la ville / de ma position (spec) */}
-      <div className="mt-2.5 shrink-0 rounded-xl border border-border bg-bg-secondary/70 px-3 py-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <label
-            htmlFor="radius-km"
-            className="flex items-center gap-1.5 text-xs font-bold text-fg-muted"
+      {/* Barre inférieure : jauge km réduite + « Valider » à droite (spec client) */}
+      <div className="mt-2 flex shrink-0 items-stretch gap-2">
+        <div className="min-w-0 flex-1 rounded-xl border border-border bg-bg-secondary/70 px-3 py-2">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="radius-km"
+              className="flex items-center gap-1.5 text-xs font-bold text-fg-muted"
+            >
+              <Radar className="h-3.5 w-3.5 text-primary-600" aria-hidden />
+              {t('map_radius')}
+            </label>
+            <span className="rounded-full bg-primary-600 px-2 py-0.5 text-[11px] font-black tabular-nums text-white">
+              {radiusKm} km
+            </span>
+          </div>
+          <input
+            id="radius-km"
+            type="range"
+            min={MIN_RADIUS_KM}
+            max={MAX_RADIUS_KM}
+            step={1}
+            value={radiusKm}
+            onChange={(e) => setRadiusKm(Number(e.target.value))}
+            className="radius-range mt-1.5 w-full cursor-pointer"
+            aria-label={t('map_radius')}
+            aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
+          />
+          <div className="mt-0.5 flex justify-between text-[10px] font-semibold tabular-nums text-fg-muted">
+            <span>{MIN_RADIUS_KM} km</span>
+            <span>50</span>
+            <span>100</span>
+            <span>{MAX_RADIUS_KM} km</span>
+          </div>
+          <p className="mt-0.5 hidden text-center text-[10px] leading-snug text-fg-muted sm:block">
+            {filter?.type === 'region' || filter?.type === 'dept'
+              ? t('map_radius_zone_hint')
+              : t('map_radius_hint')}
+          </p>
+        </div>
+        {!loading && !error && (
+          <Button
+            size="sm"
+            disabled={!canValidate}
+            onClick={validate}
+            className={cn(
+              'h-auto shrink-0 self-stretch px-4 shadow-lg transition-transform',
+              celebrate &&
+                'scale-105 bg-success-600 from-success-600 via-success-600 to-success-600 shadow-glow',
+            )}
           >
-            <Radar className="h-3.5 w-3.5 text-primary-600" aria-hidden />
-            {t('map_radius')}
-          </label>
-          <span className="rounded-full bg-primary-600 px-2 py-0.5 text-[11px] font-black tabular-nums text-white">
-            {radiusKm} km
-          </span>
-        </div>
-        <input
-          id="radius-km"
-          type="range"
-          min={MIN_RADIUS_KM}
-          max={MAX_RADIUS_KM}
-          step={1}
-          value={radiusKm}
-          onChange={(e) => setRadiusKm(Number(e.target.value))}
-          className="radius-range mt-2 w-full cursor-pointer"
-          aria-label={t('map_radius')}
-          aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
-        />
-        <div className="mt-1 flex justify-between text-[10px] font-semibold tabular-nums text-fg-muted">
-          <span>{MIN_RADIUS_KM} km</span>
-          <span>50</span>
-          <span>100</span>
-          <span>{MAX_RADIUS_KM} km</span>
-        </div>
-        <p className="mt-1 hidden text-center text-[10px] leading-snug text-fg-muted sm:block">
-          {filter?.type === 'region' || filter?.type === 'dept'
-            ? t('map_radius_zone_hint')
-            : t('map_radius_hint')}
-        </p>
+            <Check
+              className={cn('h-3.5 w-3.5', celebrate && 'animate-[validate-pop_.5s_ease-out]')}
+              aria-hidden
+            />
+            {celebrate ? t('map_validated_btn') : t('map_validate')}
+          </Button>
+        )}
       </div>
 
       {/* Rappel du niveau + astuce : inutile sur mobile (le titre suffit). */}
