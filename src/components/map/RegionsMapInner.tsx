@@ -842,22 +842,17 @@ function FitBox({ box, nonce }: { box: Box | null; nonce: number }) {
     // garde un ancien centre et deborde du cadre.
     map.invalidateSize({ pan: false })
     const targetChanged = prevKey.current !== key
-    const opts = {
-      // Marge : 14 px partout, 54 en bas a droite (bouton Valider).
-      paddingTopLeft: [14, 14] as [number, number],
-      paddingBottomRight: [54, 54] as [number, number],
-      maxZoom: 12,
-      // Zoom anime : la transition suit le clic au lieu de sauter ;
-      // sur un redimensionnement (meme cible) -> recalage instantane.
-      animate: targetChanged && prevKey.current !== null,
-      duration: 0.65,
-    }
+    const animate = targetChanged && prevKey.current !== null
     try {
-      if (box) {
-        map.fitBounds(L.latLngBounds([box.south, box.west], [box.north, box.east]), opts)
-      } else {
-        map.fitBounds(L.latLngBounds(FRANCE_BOUNDS as [number, number][]), opts)
-      }
+      const bounds = box
+        ? L.latLngBounds([box.south, box.west], [box.north, box.east])
+        : L.latLngBounds(FRANCE_BOUNDS as [number, number][])
+      // Cadrage ×1,5 PLUS GRAND (demande client : France, région et
+      // département) : zoom du fit (marge moyenne34 px, le bouton Valider
+      // n'est plus dans la carte) + log2(1,5) — la carte est en
+      // zoomSnap=0, le zoom fractionnaire tient donc parfaitement.
+      const z = Math.min(map.getBoundsZoom(bounds, false, L.point(34, 34)), 12)
+      map.setZoom(z + Math.log2(1.5), { animate, duration: 0.65 })
     } catch {
       /* cadre invalide : on ignore */
     }
@@ -1467,6 +1462,7 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
             scrollWheelZoom
             attributionControl={false}
             zoomControl={false}
+            zoomSnap={0}
             className="map-blank h-full w-full"
             ref={(m) => {
               mapRef.current = m ?? null

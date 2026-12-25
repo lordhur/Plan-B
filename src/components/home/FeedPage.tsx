@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/button'
 import { StoryRail } from '@/components/stories/StoryRail'
 import { syncGeoFromStorage, useLocationFilter } from '@/lib/locationFilter'
 import { useLang } from '@/lib/i18n'
+import { GeoSearchBar } from '@/components/geo/GeoSearchBar'
+import { cn } from '@/lib/utils'
 
 /**
  * FIL D'ACTUALITÉ — plans à venir, géolocalisés et classés par pertinence.
@@ -175,34 +177,48 @@ export function FeedPage() {
         </div>
       )}
 
-      {/* La carte vit sur sa page d'accueil : bouton pour y retourner */}
-      <section aria-label={t('feed_map_button')}>
-        <Button asChild className="w-full sm:w-auto">
-          <Link href="/welcome">
-            <MapPin className="h-4 w-4" aria-hidden />
-            {t('feed_map_button')}
-          </Link>
-        </Button>
-      </section>
-
-      {/* Zone validée */}
-      {filter && (
-        <div className="flex items-center justify-between rounded-xl border border-primary-500/40 bg-primary-50 px-4 py-2.5 text-sm font-semibold text-primary-700 dark:bg-primary-500/10 dark:text-primary-300">
-          <span className="flex items-center gap-2">
-            <MapPin className="h-4 w-4" aria-hidden />
-            {t('feed_zone')} : {filter.name}
-            {filter.type === 'city' ? ` (${radiusKm} km autour)` : ''}
-          </span>
-          <button
-            type="button"
-            onClick={clear}
-            className="ml-3 rounded-lg p-1 hover:bg-primary-500/20"
-            aria-label="Retirer le filtre géographique"
+      {/* Bloc « Plans et membres filtrés » : bandeau de zone + recherche de
+          lieu (propositions auto : ville / département / région) avec jauge
+          de rayon, et le bouton « Voir la carte » À CÔTÉ — on filtre sans
+          retourner sur la carte (spec client). */}
+      <section aria-label={t('feed_zone')} className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className={cn(
+              'flex min-w-[220px] flex-1 items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold',
+              filter
+                ? 'border-primary-500/40 bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-300'
+                : 'border-border bg-card/60 text-fg-muted',
+            )}
           >
-            <X className="h-4 w-4" aria-hidden />
-          </button>
+            <span className="flex min-w-0 items-center gap-2">
+              <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="truncate">
+                {t('feed_zone')} : {filter ? filter.name : t('feed_zone_all')}
+                {filter && filter.type === 'city' ? ` (${radiusKm} km autour)` : ''}
+              </span>
+            </span>
+            {filter && (
+              <button
+                type="button"
+                onClick={clear}
+                className="ml-3 shrink-0 rounded-lg p-1 hover:bg-primary-500/20"
+                aria-label="Retirer le filtre géographique"
+              >
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            )}
+          </div>
+          {/* À côté du bandeau : retour rapide vers la carte */}
+          <Button asChild className="shrink-0">
+            <Link href="/welcome">
+              <MapPin className="h-4 w-4" aria-hidden />
+              {t('feed_map_button')}
+            </Link>
+          </Button>
         </div>
-      )}
+        <GeoSearchBar />
+      </section>
 
       {/* Fiche de présentation rotative — départ aléatoire, rotation 20 s */}
       {introCard && (
