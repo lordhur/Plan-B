@@ -158,8 +158,9 @@ function HomeTab({ label, raised }: { label: string; raised?: boolean }) {
         raised && 'min-h-[3.25rem]',
       )}
     >
-      {/* Aura orange : halo en dégradé qui se dégage du bouton au survol */}
-      <span aria-hidden className="home-aura" />
+      {/* Aura orange : halo en dégradé qui se dégage du bouton au survol,
+          et flash renforcé à chaque clic (key={tap} relance l'animation) */}
+      <span aria-hidden key={tap} className={cn('home-aura', tap > 0 && 'animate-home-aura')} />
 
       {raised ? (
         <span className="absolute bottom-[6px] left-1/2 -translate-x-1/2">{pill}</span>
