@@ -1370,7 +1370,10 @@ html[data-mapview='0'] .mobile-tabbar {
      que les onglets restent accessibles sur toutes les pages.
    ============================================================ */
 html.is-native .app-topbar-safe {
-  padding-top: max(env(safe-area-inset-top, 0px), 30px);
+  /* Status bar solide au-dessus de la WebView (plugin StatusBar) : la hauteur
+     de la zone caméra est gérée par le système — la barre de l'app démarre
+     juste en dessous, sans padding artificiel. */
+  padding-top: 0;
 }
 
 html.is-native .mobile-tabbar > div {

@@ -476,14 +476,14 @@ export default function ActivitePage() {
             aria-current={sub === tabDef.id ? 'true' : undefined}
             onClick={() => setSub(tabDef.id)}
             className={cn(
-              'inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-[13px] font-bold shadow-sm transition-colors',
+              'inline-flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 text-xs font-bold shadow-sm transition-colors',
               sub === tabDef.id
                 ? 'border-primary-600 bg-primary-600 text-white'
                 : 'border-border bg-card text-fg-muted hover:border-primary-300 hover:text-fg',
             )}
           >
             <tabDef.icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="truncate">{tabDef.label}</span>
+            <span className="whitespace-nowrap">{tabDef.label}</span>
           </button>
         ))}
       </nav>
@@ -491,7 +491,11 @@ export default function ActivitePage() {
       <GeoFilterBar
         compact
         resultLabel={
-          events.data ? tl('geo_count_plans').replace('{n}', String(events.data.length)) : undefined
+          events.data
+            ? events.data.length > 1
+              ? tl('geo_count_plan_many').replace('{n}', String(events.data.length))
+              : tl('geo_count_plan_one').replace('{n}', String(events.data.length))
+            : undefined
         }
       />
 
