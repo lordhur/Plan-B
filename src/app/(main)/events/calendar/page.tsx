@@ -428,7 +428,7 @@ export default function ActivitePage() {
   const selectedEvents = selected ? (byDay.get(format(selected, 'yyyy-MM-dd')) ?? []) : []
 
   return (
-    <div className="mx-auto max-w-4xl space-y-2.5 px-4 pb-6 pt-2 md:px-0">
+    <div className="mx-auto max-w-4xl space-y-2.5 pb-6">
       <PageTitle icon={Activity} title={tl('activity_title')} subtitle={tl('activity_subtitle')} />
 
       <div className="flex items-center justify-between gap-2 pb-1">

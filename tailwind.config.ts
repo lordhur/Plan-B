@@ -88,8 +88,12 @@ const config: Config = {
         'fg-muted': 'rgb(var(--fg-muted) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'],
-        display: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'],
+        // (spec client) La police du site TELLE QU'ELLE ÉTAIT : la police
+        // système de l'appareil (Roboto sur Android). Elle est aussi envoyée
+        // à l'application (WebView Android = même police système) → rendu
+        // identique site / appli.
+        sans: ['system-ui', 'Roboto', 'Segoe UI', 'Arial', 'sans-serif'],
+        display: ['system-ui', 'Roboto', 'Segoe UI', 'Arial', 'sans-serif'],
       },
       borderRadius: {
         '4xl': '2rem',
