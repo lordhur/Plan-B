@@ -178,6 +178,10 @@ export function GeoSearchBar({ className }: { className?: string }) {
       } else {
         setFilter({ type: 'city', name: s.name, lat: s.lat, lon: s.lon })
       }
+    } else if (s.kind === 'dept') {
+      // Étape 1 : le département est CHOISI mais pas encore validé —
+      // « Valider » confirme tout le département (sans jauge pour l'instant).
+      setDeptPick({ code: s.zone.code, name: s.zone.name })
     } else {
       setFilter({ type: s.kind, name: s.zone.name, bbox: s.zone.bbox })
     }
@@ -190,15 +194,23 @@ export function GeoSearchBar({ className }: { className?: string }) {
   function applyValidation() {
     if (cityPick) {
       // Le rayon autour de la ville compte les villes hors département
-      // (recherche par distance, spec client).
+      // (recherche par distance, spec client). Le « Validé ! » n'apparaît
+      // que pour la ville (spec client).
       setFilter({ type: 'city', name: cityPick.name, lat: cityPick.lat, lon: cityPick.lon })
+      setFlash(true)
+      window.setTimeout(() => setFlash(false), 900)
     } else if (deptPick) {
+      // Étape 2 : validation du département entier — sans jauge ni fanion.
       const d = FRENCH_DEPTS.find((x) => x.code === deptPick.code)
       if (d) setFilter({ type: 'dept', name: d.name, bbox: d.bbox })
     }
-    setFlash(true)
-    window.setTimeout(() => setFlash(false), 900)
   }
+
+  // Le département choisi est-il VALIDÉ (le filtre partagé le reflète) ?
+  const deptValidated = filter?.type === 'dept' && deptPick?.name === filter.name
+  // Jauge km : uniquement APRÈS validation du département, ou quand une
+  // ville est choisie pour son km spécifique (spec client).
+  const showGauge = deptValidated || !!cityPick
 
   const showChip = filter?.type === 'region' || !!deptPick || !!cityPick
 
@@ -297,7 +309,11 @@ export function GeoSearchBar({ className }: { className?: string }) {
           {deptPick && (
             <button
               type="button"
-              onClick={() => setFilter(null)}
+              onClick={() => {
+                setDeptPick(null)
+                setCityPick(null)
+                setFilter(null)
+              }}
               className="geo-pop inline-flex items-center gap-1.5 rounded-full border border-primary-500/40 bg-primary-50 px-2.5 py-1 text-xs font-bold text-primary-700 transition-colors hover:bg-primary-100 dark:bg-primary-500/10 dark:text-primary-300 dark:hover:bg-primary-500/20"
               aria-label={`${t('feed_search_dept')} : ${deptPick.name} — retirer`}
             >
@@ -312,10 +328,14 @@ export function GeoSearchBar({ className }: { className?: string }) {
             <button
               type="button"
               onClick={() => {
+                // On revient au département choisi (ou à rien) : la puce
+                // ville disparaît, la jauge suit l'état validé.
+                setCityPick(null)
                 if (deptPick) {
                   const d = FRENCH_DEPTS.find((x) => x.code === deptPick.code)
-                  if (d) setFilter({ type: 'dept', name: d.name, bbox: d.bbox })
-                } else {
+                  if (d && filter?.type === 'city')
+                    setFilter({ type: 'dept', name: d.name, bbox: d.bbox })
+                } else if (filter?.type === 'city') {
                   setFilter(null)
                 }
               }}
@@ -332,29 +352,34 @@ export function GeoSearchBar({ className }: { className?: string }) {
         </div>
       )}
 
-      {/* Jauge de rayon + « Valider » : UNIQUEMENT après le choix du
-          département (spec client). Le rayon suit le même store que la carte. */}
-      {deptPick && (
-        <div className="geo-pop flex w-full flex-wrap items-center gap-2">
-          <div className="flex min-w-[200px] flex-1 items-center gap-2 rounded-lg border border-border bg-bg-secondary/70 px-2.5 py-1.5">
-            <span className="whitespace-nowrap text-[11px] font-black tabular-nums text-primary-600">
-              {radiusKm} km
-            </span>
-            <input
-              type="range"
-              min={MIN_RADIUS_KM}
-              max={MAX_RADIUS_KM}
-              step={1}
-              value={radiusKm}
-              onChange={(e) => setRadiusKm(Number(e.target.value))}
-              className="radius-range w-24 cursor-pointer sm:w-36"
-              aria-label={t('map_radius')}
-              aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
-            />
-            <span className="min-w-0 flex-1 truncate text-[10px] leading-snug text-fg-muted">
-              {cityPick ? t('map_radius_hint') : t('map_radius_zone_hint')}
-            </span>
-          </div>
+      {/* Bloc du bas (spec client) : la jauge km n'apparaît qu'APRÈS la
+          validation du département (ou quand une ville est choisie pour son
+          km spécifique). « Valider » confirme le département entier d'abord,
+          puis la ville choisie — le fanion « Validé ! » reste réservé à la
+          ville. Le rayon suit le même store que la carte. */}
+      {showGauge && (
+        <div className="geo-pop flex w-full items-center gap-2 rounded-lg border border-border bg-bg-secondary/70 px-2.5 py-1.5">
+          <span className="whitespace-nowrap text-[11px] font-black tabular-nums text-primary-600">
+            {radiusKm} km
+          </span>
+          <input
+            type="range"
+            min={MIN_RADIUS_KM}
+            max={MAX_RADIUS_KM}
+            step={1}
+            value={radiusKm}
+            onChange={(e) => setRadiusKm(Number(e.target.value))}
+            className="radius-range w-24 cursor-pointer sm:w-36"
+            aria-label={t('map_radius')}
+            aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
+          />
+          <span className="min-w-0 flex-1 truncate text-[10px] leading-snug text-fg-muted">
+            {cityPick ? t('map_radius_hint') : t('map_radius_zone_hint')}
+          </span>
+        </div>
+      )}
+      {deptPick && (!deptValidated || cityPick) && (
+        <div className="geo-pop flex w-full justify-end">
           <button
             type="button"
             onClick={applyValidation}

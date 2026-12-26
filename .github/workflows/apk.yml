@@ -69,6 +69,36 @@ jobs:
           cp public/icons/icon-adaptive-fg.png resources/icon-foreground.png
           npx @capacitor/assets generate
 
+      # Fond de lancement BLANC (spec client) : le modèle Capacitor laisse la
+      # fenêtre en @null (sombre en mode nuit) et Android 12+ affiche son
+      # splash système sur le fond du thème (sombre aussi). On force blanc :
+      # fenêtre principale + splash système (icône sur fond blanc).
+      - name: Fond de lancement blanc
+        run: |
+          node -e '
+          const fs = require("fs");
+          const p = "android/app/src/main/res/values/styles.xml";
+          let xml = fs.readFileSync(p, "utf8");
+          xml = xml.replace(
+            `<item name="android:background">@null</item>`,
+            `<item name="android:background">@android:color/white</item>\n        <item name="android:windowBackground">@android:color/white</item>`,
+          );
+          fs.writeFileSync(p, xml);
+          const v31 = [
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
+            "<resources>",
+            "    <style name=\"AppTheme.NoActionBarLaunch\" parent=\"Theme.SplashScreen\">",
+            "        <item name=\"android:windowSplashScreenBackground\">#ffffff</item>",
+            "        <item name=\"android:windowSplashScreenAnimatedIcon\">@mipmap/ic_launcher</item>",
+            "    </style>",
+            "</resources>",
+            "",
+          ].join("\n");
+          fs.mkdirSync("android/app/src/main/res/values-v31", { recursive: true });
+          fs.writeFileSync("android/app/src/main/res/values-v31/styles.xml", v31);
+          console.log("Fond de lancement blanc applique (fenetre + splash Android 12+).");
+          '
+
       - name: Compilation de l'APK (debug)
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
