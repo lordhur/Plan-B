@@ -427,29 +427,34 @@ export default function ActivitePage() {
   const selectedEvents = selected ? (byDay.get(format(selected, 'yyyy-MM-dd')) ?? []) : []
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 md:px-0">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-4xl space-y-2.5 px-4 pb-6 pt-2 md:px-0">
+      <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
-            <Activity className="h-6 w-6 text-primary-600" aria-hidden /> Activité
+          <h1 className="flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
+            <Activity className="h-5 w-5 text-primary-600" aria-hidden /> Activité
           </h1>
-          <p className="text-sm text-fg-muted">Tout ce qui se passe près de chez vous.</p>
+          <p className="text-xs text-fg-muted">Tout ce qui se passe près de chez vous.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <Button
             variant="outline"
             size="icon"
+            className="h-8 w-8"
             aria-label={tl('cal_prev_month')}
             onClick={() => setMonth((m) => addMonths(m, -1))}
           >
             <ChevronLeft className="h-4 w-4" aria-hidden />
           </Button>
-          <span aria-live="polite" className="min-w-40 text-center font-semibold capitalize">
+          <span
+            aria-live="polite"
+            className="min-w-32 text-center text-sm font-semibold capitalize"
+          >
             {format(month, 'MMMM yyyy', { locale: fr })}
           </span>
           <Button
             variant="outline"
             size="icon"
+            className="h-8 w-8"
             aria-label={tl('cal_next_month')}
             onClick={() => setMonth((m) => addMonths(m, 1))}
           >
@@ -458,8 +463,8 @@ export default function ActivitePage() {
         </div>
       </header>
 
-      {/* Sous-onglets en boutons */}
-      <nav className="flex flex-wrap gap-2" aria-label="Onglets Activité">
+      {/* Sous-onglets en boutons — LES TROIS SUR LA MÊME LIGNE (spec client). */}
+      <nav className="flex flex-nowrap gap-1.5" aria-label="Onglets Activité">
         {[
           { id: 'evenements' as const, label: tl('activity_tab_events'), icon: List },
           { id: 'calendrier' as const, label: tl('activity_tab_calendar'), icon: CalendarDays },
@@ -471,14 +476,14 @@ export default function ActivitePage() {
             aria-current={sub === tabDef.id ? 'true' : undefined}
             onClick={() => setSub(tabDef.id)}
             className={cn(
-              'inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold shadow-sm transition-colors',
+              'inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-[13px] font-bold shadow-sm transition-colors',
               sub === tabDef.id
                 ? 'border-primary-600 bg-primary-600 text-white'
                 : 'border-border bg-card text-fg-muted hover:border-primary-300 hover:text-fg',
             )}
           >
-            <tabDef.icon className="h-4 w-4" aria-hidden />
-            {tabDef.label}
+            <tabDef.icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span className="truncate">{tabDef.label}</span>
           </button>
         ))}
       </nav>

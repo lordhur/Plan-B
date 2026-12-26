@@ -141,6 +141,13 @@ const dict: Record<Lang, Record<string, string>> = {
     members_search_ph: 'Nom, pseudo, ville, passion…',
     // Activité
     activity_title: 'Activité',
+    // Présence (profils)
+    presence_online: 'En ligne',
+    presence_seen_min: 'Vu(e) il y a {n} min',
+    presence_seen_hours: 'Vu(e) il y a {n} h',
+    presence_seen_days: 'Vu(e) il y a {n} j',
+    settings_show_online: 'Afficher mon statut en ligne',
+    settings_show_online_hint: 'Les membres voient si vous êtes en ligne et depuis quand.',
     // Administration
     nav_admin: 'Admin',
     admin_title: 'Administration',
@@ -483,6 +490,13 @@ const dict: Record<Lang, Record<string, string>> = {
     members_tab_ranking: 'Rankings',
     members_search_ph: 'Name, nickname, city, passion…',
     activity_title: 'Activity',
+    // Presence (profiles)
+    presence_online: 'Online',
+    presence_seen_min: 'Seen {n} min ago',
+    presence_seen_hours: 'Seen {n} h ago',
+    presence_seen_days: 'Seen {n} d ago',
+    settings_show_online: 'Show my online status',
+    settings_show_online_hint: 'Members can see whether you are online and since when.',
     // Admin dashboard
     nav_admin: 'Admin',
     admin_title: 'Admin dashboard',

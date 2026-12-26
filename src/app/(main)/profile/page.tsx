@@ -1,6 +1,6 @@
 'use client'
 
-import { Award, CalendarDays, Sparkles, Star, Users } from 'lucide-react'
+import { Award, CalendarDays, Sparkles, Users } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -17,10 +17,12 @@ import { ProfileSocialTab } from '@/components/profile/ProfileSocialTab'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatFullDate } from '@/lib/date'
+import { useLang } from '@/lib/i18n'
+import { presenceLabel } from '@/lib/presence'
 import { parseSocialLinks } from '@/lib/socialLinks'
 import { useCurrentUser } from '@/lib/session'
 import { trpc } from '@/lib/trpc'
-import { ageFromBirthDate } from '@/lib/utils'
+import { ageFromBirthDate, cn } from '@/lib/utils'
 
 /** MON PROFIL — couverture, avatar, réseaux et contenu en quatre tuiles. */
 export default function MyProfilePage() {
@@ -38,6 +40,10 @@ export default function MyProfilePage() {
   )
   const { data: stories } = trpc.stories.feed.useQuery(undefined, { enabled: isAuthenticated })
   const [tab, setTab] = useState<ProfileTab>('media')
+
+  const { t } = useLang()
+  // Présence : « En ligne » / « Vu(e) il y a … » (réglage showOnlineStatus).
+  const presence = me ? presenceLabel(me.lastSeenAt, t) : null
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) router.replace('/login?next=/profile')
@@ -80,8 +86,8 @@ export default function MyProfilePage() {
           friendCount: me.friendCount,
           eventsAttended: me.eventsAttended,
           eventsCreated: me.eventsCreated,
-          averageRating: me.averageRating,
-          totalRatings: me.totalRatings,
+          lastSeenAt: me.lastSeenAt,
+          showOnlineStatus: me.showOnlineStatus,
           bio: me.bio,
           links: profileLinks,
         }}
@@ -235,14 +241,22 @@ export default function MyProfilePage() {
                     </dd>
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-3 px-4 py-3">
-                  <dt className="text-fg-muted">Note</dt>
-                  <dd className="flex items-center gap-1 font-semibold">
-                    <Star className="h-4 w-4 fill-accent-500 text-accent-500" aria-hidden />
-                    {me.averageRating.toFixed(1).replace('.', ',')}
-                    <span className="font-normal text-fg-muted">({me.totalRatings} avis)</span>
-                  </dd>
-                </div>
+                {/* Présence (spec client : la note ⭐ devient le statut en ligne) */}
+                {me.showOnlineStatus && presence && (
+                  <div className="flex items-center justify-between gap-3 px-4 py-3">
+                    <dt className="text-fg-muted">Présence</dt>
+                    <dd className="flex items-center gap-1.5 font-semibold">
+                      <span
+                        className={cn(
+                          'h-2.5 w-2.5 rounded-full',
+                          presence.online ? 'bg-success-500' : 'bg-neutral-400',
+                        )}
+                        aria-hidden
+                      />
+                      {presence.label}
+                    </dd>
+                  </div>
+                )}
                 <div className="flex items-center justify-between gap-3 px-4 py-3">
                   <dt className="text-fg-muted">Membre depuis</dt>
                   <dd className="font-semibold">{formatFullDate(me.createdAt)}</dd>

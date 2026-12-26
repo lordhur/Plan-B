@@ -5,6 +5,7 @@ import { useTheme } from 'next-themes'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { hardSignOut } from '@/lib/logout'
+import { useLang } from '@/lib/i18n'
 import { trpc } from '@/lib/trpc'
 import { useCurrentUser } from '@/lib/session'
 import { toast } from '@/components/ui/toast'
@@ -346,6 +347,7 @@ const MESSAGE_OPTIONS = [
 /** Réglages amitié + messagerie (spec Phase 2 : allowMessagesFrom / allowFriendRequests). */
 function SocialPrivacyCard() {
   const { user } = useCurrentUser()
+  const { t } = useLang()
   const utils = trpc.useUtils()
   const update = trpc.users.updateProfile.useMutation({
     onSuccess: () => {
@@ -394,6 +396,22 @@ function SocialPrivacyCard() {
             checked={user.allowFriendRequests}
             disabled={update.isPending}
             onCheckedChange={(checked) => update.mutate({ allowFriendRequests: checked })}
+          />
+        </div>
+        {/* Présence (spec client) : la note ⭐ des profils est remplacée par le
+            statut « en ligne / vu il y a … », activable ou non ici. */}
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <Label htmlFor="show-online-status" className="cursor-pointer">
+              {t('settings_show_online')}
+            </Label>
+            <p className="mt-0.5 text-xs text-fg-muted">{t('settings_show_online_hint')}</p>
+          </div>
+          <Switch
+            id="show-online-status"
+            checked={user.showOnlineStatus !== false}
+            disabled={update.isPending}
+            onCheckedChange={(checked) => update.mutate({ showOnlineStatus: checked })}
           />
         </div>
       </CardContent>
