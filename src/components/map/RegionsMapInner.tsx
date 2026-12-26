@@ -705,7 +705,8 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
   for (const { frame, name, kind } of items) {
     const maxWidth = kind === 'region' ? 96 : 84
     // On réduit la police avant d'abandonner : un maximum de noms reste affiché.
-    const sizes = kind === 'region' ? [11, 10, 9] : [10.5, 9.5, 8.5]
+    // Régions : police un peu plus petite (spec client) pour une lecture homogène.
+    const sizes = kind === 'region' ? [10, 9, 8] : [10.5, 9.5, 8.5]
     let ok = false
     for (const fontSize of sizes) {
       const pos = place(frame, name, fontSize, maxWidth)
@@ -1218,8 +1219,9 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
         ).addTo(group)
         fadeInShapes(deptShapes)
         // La région choisie reste VISIBLE quand on clique dessus (spec
-        // client) : contour épais par-dessus ses départements + son nom.
-        const regionOutline = L.geoJSON(geo.regions, {
+        // client) : contour épais par-dessus ses départements. SANS son nom :
+        // le titre au-dessus de la carte l'affiche déjà (spec client).
+        L.geoJSON(geo.regions, {
           filter: (f) => String(f.properties?.code ?? '') === regionSel.code,
           style: () => ({
             color: '#6d28d9',
@@ -1230,17 +1232,14 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
           }),
           interactive: false,
         }).addTo(group)
-        const rFrame = cachedAreaFrame(`region:${regionSel.code}`, regionOutline)
-        if (rFrame) areaItems.push({ frame: rFrame, name: regionSel.name, kind: 'region' })
       } else if (level === 'cities' && deptSel) {
         // Fond : le département sélectionné — son nom s'affiche aussi (spec).
         const deptBg = L.geoJSON(geo.depts, {
           filter: (f) => String(f.properties?.code ?? '') === deptSel.code,
           style: () => style(true),
-          onEachFeature: (feature, layer) => {
-            const name = String(feature.properties?.nom ?? deptSel.name)
-            const frame = cachedAreaFrame(`dept:${deptSel.code}`, layer)
-            if (frame) areaItems.push({ frame, name, kind: 'dept' })
+          onEachFeature: (_feature, _layer) => {
+            // Sans étiquette : le nom du département figure déjà dans le
+            // titre au-dessus de la carte (spec client).
           },
         }).addTo(group)
         fadeInShapes(deptBg)
@@ -1382,13 +1381,11 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
     }
     if (level === 'depts' && regionSel) {
       setFilter({ type: 'region', name: regionSel.name, bbox })
-      fireCelebration(regionSel.name)
-      toast.success(t('map_validated'), `${regionSel.name} — ${t('map_validated_desc')}`)
+      // Pas de « Validé ! » éphémère ici (spec client) : la redirection vers
+      // l'accueil suffit — ce retour n'est conservé que pour la ville.
       setTimeout(() => onValidated?.(), 750)
     } else if (level === 'cities' && deptSel) {
       setFilter({ type: 'dept', name: deptSel.name, bbox })
-      fireCelebration(deptSel.name)
-      toast.success(t('map_validated'), `${deptSel.name} — ${t('map_validated_desc')}`)
       setTimeout(() => onValidated?.(), 750)
     }
   }
@@ -1425,9 +1422,12 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
   // Valider accessible UNIQUEMENT après le choix du département (spec client) :
   // au niveau villes, il confirme le département — ou la ville + son rayon.
   const canValidate = level === 'cities' && !!deptSel
-  // Jauge km : uniquement quand on choisit la ville (département choisi),
-  // ou quand une ville / position est déjà le filtre actif (GPS inclus).
-  const showRadiusBar = (level === 'cities' && !!deptSel) || filter?.type === 'city'
+  // Département validé (le filtre correspond au département affiché).
+  const deptValidated = filter?.type === 'dept' && !!deptSel && filter.name === deptSel.name
+  // Jauge km : uniquement APRÈS validation du département, ou quand une ville
+  // est cliquée (km spécifique) / un filtre ville ou position est actif (spec).
+  const showRadiusBar =
+    (level === 'cities' && (deptValidated || !!citySel)) || filter?.type === 'city'
 
   return (
     <div className="flex h-full min-h-0 flex-col rounded-2xl border border-border bg-card/60 p-3 sm:p-4">
