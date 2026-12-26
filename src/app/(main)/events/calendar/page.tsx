@@ -30,6 +30,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 import { EmptyState } from '@/components/common/EmptyState'
+import { PageTitle } from '@/components/common/PageTitle'
 import { cn } from '@/lib/utils'
 import { CategoryIcon } from '@/components/common/CategoryIcon'
 import { GeoFilterBar, useGeoQuery } from '@/components/geo/GeoFilterBar'
@@ -428,40 +429,31 @@ export default function ActivitePage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-2.5 px-4 pb-6 pt-2 md:px-0">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
-            <Activity className="h-5 w-5 text-primary-600" aria-hidden /> Activité
-          </h1>
-          <p className="text-xs text-fg-muted">Tout ce qui se passe près de chez vous.</p>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8"
-            aria-label={tl('cal_prev_month')}
-            onClick={() => setMonth((m) => addMonths(m, -1))}
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden />
-          </Button>
-          <span
-            aria-live="polite"
-            className="min-w-32 text-center text-sm font-semibold capitalize"
-          >
-            {format(month, 'MMMM yyyy', { locale: fr })}
-          </span>
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8"
-            aria-label={tl('cal_next_month')}
-            onClick={() => setMonth((m) => addMonths(m, 1))}
-          >
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </Button>
-        </div>
-      </header>
+      <PageTitle icon={Activity} title={tl('activity_title')} subtitle={tl('activity_subtitle')} />
+
+      <div className="flex items-center justify-between gap-2 pb-1">
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-8 w-8"
+          aria-label={tl('cal_prev_month')}
+          onClick={() => setMonth((m) => addMonths(m, -1))}
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden />
+        </Button>
+        <span aria-live="polite" className="text-sm font-semibold capitalize">
+          {format(month, 'MMMM yyyy', { locale: fr })}
+        </span>
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-8 w-8"
+          aria-label={tl('cal_next_month')}
+          onClick={() => setMonth((m) => addMonths(m, 1))}
+        >
+          <ChevronRight className="h-4 w-4" aria-hidden />
+        </Button>
+      </div>
 
       {/* Sous-onglets en boutons — LES TROIS SUR LA MÊME LIGNE (spec client). */}
       <nav className="flex flex-nowrap gap-1.5" aria-label="Onglets Activité">

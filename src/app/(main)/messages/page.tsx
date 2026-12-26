@@ -16,6 +16,7 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
 import { EmptyState } from '@/components/common/EmptyState'
+import { PageTitle } from '@/components/common/PageTitle'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -101,7 +102,7 @@ export default function MessagesPage() {
   const myName = user ? user.displayName || `${user.firstName} ${user.lastName}` : 'Moi'
 
   return (
-    <div className="mx-auto -mt-6 max-w-2xl md:mt-0 md:space-y-6 md:py-6">
+    <div className="mx-auto max-w-2xl md:-mt-6 md:space-y-6 md:py-6">
       {/* En-tête : avatar à anneau dégradé, pseudo, stylo (nouveau message), menu */}
       <header className="flex items-center gap-3 px-4 pb-3 pt-3 md:hidden">
         <span className="story-ring shrink-0 rounded-full p-[2.5px]">
@@ -152,11 +153,9 @@ export default function MessagesPage() {
         </DropdownMenu>
       </header>
 
-      {/* Version site (desktop) : titre classique */}
-      <header className="hidden md:block">
-        <h1 className="text-2xl font-extrabold tracking-tight">{t('msg_title')}</h1>
-        <p className="text-sm text-fg-muted">{t('msg_subtitle')}</p>
-      </header>
+      {/* Titre de l'onglet — MÊME style/hauteur que les autres onglets
+          (spec client) : icône + « Messages » + sous-titre, partout. */}
+      <PageTitle icon={MessageCircle} title={t('msg_title')} subtitle={t('msg_subtitle')} />
 
       {/* Recherche — pilule grise arrondie */}
       <div className="px-4 pb-4 md:px-0 md:pb-0">

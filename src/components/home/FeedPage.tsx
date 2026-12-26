@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { StoryRail } from '@/components/stories/StoryRail'
 import { syncGeoFromStorage, useLocationFilter } from '@/lib/locationFilter'
 import { useLang } from '@/lib/i18n'
+import { PageTitle } from '@/components/common/PageTitle'
 import { GeoSearchBar } from '@/components/geo/GeoSearchBar'
 
 /**
@@ -107,11 +108,6 @@ export function FeedPage() {
   // Dernières photos/vidéos publiées sur les plans
   const recentMedia = trpc.albums.recent.useQuery({ limit: 12 })
 
-  const hour = new Date().getHours()
-  const greeting =
-    hour < 12 ? t('feed_morning') : hour < 18 ? t('feed_afternoon') : t('feed_evening')
-  const firstName = user?.firstName
-
   const loading = zoneBox ? boxQuery.isLoading : feedQuery.isLoading || userLoading
 
   // Liste unifiée selon le mode
@@ -139,26 +135,10 @@ export function FeedPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      {/* Visiteur : l'accueil réel est le fil — voir les plans et les fiches
-          de sa zone est possible sans compte. (spec client) La phrase « Ne
-          postez plus… » reste sur la page de la CARTE uniquement : ici, un
-          titre « Accueil » dans le même style que la page Activité. */}
-      {!isAuthenticated && !userLoading && (
-        <section aria-label={t('feed_home_title')}>
-          <h1 className="flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
-            <House className="h-5 w-5 text-primary-600" aria-hidden /> {t('feed_home_title')}
-          </h1>
-          <p className="text-xs text-fg-muted">{t('feed_home_sub')}</p>
-        </section>
-      )}
-
-      {/* En-tête de bienvenue — masqué sur mobile : la maquette démarre sur les stories */}
-      <section aria-label="Bienvenue" className="hidden md:block">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-          {isAuthenticated && firstName ? `${greeting}, ${firstName} 👋` : `${greeting} 👋`}
-        </h1>
-        <p className="mt-1 text-fg-muted">Qu’est-ce qu’on fait aujourd’hui ?</p>
-      </section>
+      {/* Titre de l'onglet — MÊME style/hauteur que les autres onglets
+          (spec client) : icône + « Accueil » + sous-titre, pour tous
+          (visiteurs comme membres). */}
+      <PageTitle icon={House} title={t('feed_home_title')} subtitle={t('feed_home_sub')} />
 
       {/* Stories (24 h) — moi + mes amis, juste sous l'en-tête */}
       <StoryRail />
