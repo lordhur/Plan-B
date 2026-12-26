@@ -12,10 +12,11 @@ import { Footer } from './Footer'
  *
  * - Réserve en haut la hauteur exacte de la barre de navigation fixe (`--nav-h`).
  * - En mode « messagerie » (conversation privée, chat d'événement), masque le
- *   pied de page et laisse la conversation occuper toute la fenêtre : la zone
- *   de saisie reste collée en bas de l'écran et reste visible.
- * - GLISSÉ LATÉRAL entre les pages (spec client) : si l'onglet voulu est à
- *   DROITE de l'onglet actuel, la page entre par la droite (et inversement).
+ *   pied de page et laisse la conversation occuper toute la fenêtre.
+ * - GLISSÉ LATÉRAL entre les pages (spec client) : l'onglet voulu à droite →
+ *   la page entre par la droite. SANS remontage du contenu (le `key` qui
+ *   forçait un remontage détruisait l'état et la position de scroll — les
+ *   pages « revenaient en arrière ») : l'animation est rejouée par reflow.
  */
 
 /** Ordre des onglets de la barre du bas (gauche → droite). */
@@ -36,6 +37,7 @@ export function MainShell({ children }: { children: React.ReactNode }) {
   // Direction du glissé : comparée à l'onglet PRÉCÉDENT (mémorisé).
   const prevTab = useRef<number>(tabIndex(pathname))
   const [dir, setDir] = useState<'none' | 'right' | 'left'>('none')
+  const animRef = useRef<HTMLDivElement | null>(null)
 
   useLayoutEffect(() => {
     const next = tabIndex(pathname)
@@ -49,7 +51,16 @@ export function MainShell({ children }: { children: React.ReactNode }) {
     }
   }, [pathname])
 
-  const animClass = dir === 'right' ? 'page-in-right' : dir === 'left' ? 'page-in-left' : undefined
+  // Rejoue l'animation SANS remonter le contenu : on réinitialise puis on
+  // repose la classe (le reflow force la relecture de l'animation).
+  useLayoutEffect(() => {
+    const el = animRef.current
+    if (!el || dir === 'none') return
+    const cls = dir === 'right' ? 'page-in-right' : 'page-in-left'
+    el.classList.remove('page-in-right', 'page-in-left')
+    void el.offsetWidth
+    el.classList.add(cls)
+  }, [dir, pathname])
 
   return (
     <div className="flex flex-1 flex-col pb-[var(--bottom-nav-h,0px)] md:pb-0">
@@ -65,13 +76,10 @@ export function MainShell({ children }: { children: React.ReactNode }) {
             immersive ? 'flex min-h-0 w-full flex-1 flex-col' : 'w-full min-w-0 flex-1 px-4 py-6'
           }
         >
-          {/* Clé = route : la page se remonte à chaque navigation et joue
-              l'animation de glissé dans le bon sens. */}
           <div
-            key={pathname}
+            ref={animRef}
             className={cn(
               immersive ? 'flex min-h-0 w-full flex-1 flex-col' : 'w-full min-w-0 flex-1',
-              animClass,
             )}
           >
             {children}

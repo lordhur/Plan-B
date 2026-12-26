@@ -11,16 +11,20 @@ const withPWA = withPWAInit({
   // précachées par Workbox — elles changent de nom à chaque build.
   cacheOnFrontEndNav: false,
   aggressiveFrontEndNavCaching: false,
-  reloadOnOnline: true,
+  // (spec client) ne JAMAIS recharger la page quand le réseau revient —
+  // les coupures mobiles fréquentes provoquaient des actualisations surprises.
+  reloadOnOnline: false,
   fallbacks: {
     document: '/offline',
   },
   workboxOptions: {
-    // Mise à jour automatique : la nouvelle version s'active seule et prend
-    // la main, pwa-register.ts recharge la page une fois pour la servir
-    // (spec : l'application se met à jour sans intervention).
+    // Mise à jour sans intervention : le nouveau SW s'active seul et prend la
+    // main (les pages étant « réseau d'abord », la fraîcheur est immédiate à
+    // la navigation suivante — aucun rechargement forcé de la page en cours).
     skipWaiting: true,
     clientsClaim: true,
+    // Les anciens caches (versions précédentes) sont supprimés à l'activation.
+    cleanupOutdatedCaches: true,
     runtimeCaching: [
       {
         /**
@@ -40,15 +44,16 @@ const withPWA = withPWAInit({
       {
         /**
          * PAGES : réseau d'abord (réponse fraîche à chaque visite en ligne),
-         * cache en secours uniquement hors ligne (timeout 3 s). Remplace la
-         * stratégie agressive qui resservait les vieilles pages au téléphone.
+         * cache en secours UNIQUEMENT hors ligne ou réseau très lent — et
+         * expiré au bout de 10 minutes (les vieux textes ne reviennent plus).
          */
         urlPattern: ({ request }) => request.mode === 'navigate',
         handler: 'NetworkFirst',
         options: {
           cacheName: 'pages',
           networkTimeoutSeconds: 3,
-          expiration: { maxEntries: 32, maxAgeSeconds: 24 * 60 * 60 },
+          expiration: { maxEntries: 16, maxAgeSeconds: 10 * 60 },
+          cacheableResponse: { statuses: [200] },
         },
       },
     ],
