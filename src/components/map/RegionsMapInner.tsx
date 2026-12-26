@@ -806,13 +806,14 @@ type LabelPlacer = ReturnType<typeof createLabelPlacer>
  * Centre-Val de Loire).
  */
 const REGION_NUDGES: [prefix: string, dx: number, dy: number][] = [
-  ['Bretagne', 0, -3], // monte de 3 px
-  ['Normandie', -2, 0], // se décale à gauche de 2 px
-  ['Nouvelle-Aquitaine', 2, -4], // monte de 4 px et se décale à droite de 2 px
-  ['Auvergne', 1, 3], // descend de 3 px et se décale à droite de 1 px
+  ['Bretagne', 0, -3], // monte de 3 px (conservé)
+  ['Normandie', -2, -1], // monte d'1 px (et reste décalée à gauche de 2 px)
+  ['Nouvelle-Aquitaine', 4, -4], // se décale de 4 px (et monte de 4 px)
+  ['Bourgogne', 1, 2], // descend de 2 px et se décale à droite de 1 px
+  ['Auvergne', 2, 3], // descend de 3 px et se décale à droite de 2 px
   ['Hauts-de-France', 1, 0], // se décale à droite de 1 px
-  ['Corse', 0, -1], // monte de 1 px
-  ['Centre-Val de Loire', 1, 1], // se décale à droite de 1 px et descend de 1 px
+  ['Corse', 0, -2], // monte de 2 px
+  ['Centre-Val de Loire', 1, 1], // se décale à droite d'1 px (descend d'1 px)
 ]
 
 function regionNudge(name: string): { dx: number; dy: number } {

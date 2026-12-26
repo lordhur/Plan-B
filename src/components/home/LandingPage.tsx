@@ -27,7 +27,13 @@ export function LandingPage() {
   const { t } = useLang()
   const router = useRouter()
   const pathname = usePathname()
-  const [phase, setPhase] = useState<MapPhase>('pending')
+  // Sur /welcome la carte est TOUJOURS affichée (connu dès le rendu serveur) ;
+  // ailleurs, on reste « pending » → RIEN n'est peint pendant l'amorçage
+  // (spec client : la page carte — et sa phrase de présentation — ne doit
+  // JAMAIS clignoter sur l'accueil réel avant que la zone validée soit lue).
+  const [phase, setPhase] = useState<MapPhase>(() =>
+    pathname === '/welcome' ? 'shown' : 'pending',
+  )
 
   // La carte n'apparaît qu'une fois sur l'accueil : si une zone est déjà
   // validée, on est directement à l'accueil. Sur /welcome, elle s'affiche
@@ -65,6 +71,9 @@ export function LandingPage() {
   }
 
   const mapVisible = phase === 'shown' || phase === 'leaving'
+
+  // Amorçage : aucun contenu peint (l'effet de layout décide juste après).
+  if (phase === 'pending') return null
 
   // Zone déjà validée → l'accueil RÉEL est le fil d'actualité (plans de la
   // zone, fiches de présentation, dernière activité) — consultable sans
