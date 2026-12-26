@@ -699,8 +699,8 @@ function createLabelPlacer(map: L.Map) {
     /** 'box' : le nom ENTIer doit tenir dans sa zone ; 'center' : centre seul. */
     mode: 'box' | 'center' = 'center',
   ) => {
-    const anchor = frame.toLatLng(frame.pole)
-    const p = map.latLngToContainerPoint(anchor)
+    // Centre VISUEL de la zone (centroïde) — le nom est posé là d'abord.
+    const p = map.latLngToContainerPoint(frame.toLatLng(interiorAnchor(frame)))
     // Largeur réaliste (0.64 px/char) : les boîtes correspondent au texte
     // réel (gras, majuscules) — moins de vrais chevauchements.
     const rawW = Math.max(...lines.map((l) => l.length)) * fontSize * 0.64
@@ -780,20 +780,59 @@ function createLabelPlacer(map: L.Map) {
       }
       if (overlap <= 0) {
         placed.push(r)
-        return { dx, dy }
+        return { dx, dy, anchor: { x: p.x, y: p.y } }
       }
       // Mémorisé : le premier emplacement qui chevauche LE MOINS possible.
       if (!best || overlap < best.overlap) best = { dx, dy, overlap }
     }
     if (best) {
       placed.push({ x: p.x + best.dx - bw / 2, y: p.y + best.dy - bh / 2, w: bw, h: bh })
-      return { dx: best.dx, dy: best.dy }
+      return { dx: best.dx, dy: best.dy, anchor: { x: p.x, y: p.y } }
     }
     return null
   }
 }
 
 type LabelPlacer = ReturnType<typeof createLabelPlacer>
+
+/** Centroïde d'un anneau (formule du polygone) — le centre VISUEL de la zone. */
+function polygonCentroid(ring: XY[]): XY {
+  let area = 0
+  let cx = 0
+  let cy = 0
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]!
+    const b = ring[(i + 1) % ring.length]!
+    const cross = a.x * b.y - b.x * a.y
+    area += cross
+    cx += (a.x + b.x) * cross
+    cy += (a.y + b.y) * cross
+  }
+  area /= 2
+  if (Math.abs(area) < 1e-12) {
+    const n = ring.length || 1
+    return { x: ring.reduce((s, q) => s + q.x, 0) / n, y: ring.reduce((s, q) => s + q.y, 0) / n }
+  }
+  return { x: cx / (6 * area), y: cy / (6 * area) }
+}
+
+/**
+ * Point d'ancrage CENTRÉ (spec client : nom centré horizontalement ET
+ * verticalement par rapport à la frontière) : centroïde de la zone, corrigé
+ * vers le centre de la boîte englobante puis le pôle si la forme est concave.
+ */
+function interiorAnchor(frame: AreaFrame): XY {
+  const c = polygonCentroid(frame.ring)
+  if (polygonDist(c.x, c.y, frame.ring) > 0) return c
+  const xs = frame.ring.map((q) => q.x)
+  const ys = frame.ring.map((q) => q.y)
+  const bb = {
+    x: (Math.min(...xs) + Math.max(...xs)) / 2,
+    y: (Math.min(...ys) + Math.max(...ys)) / 2,
+  }
+  if (polygonDist(bb.x, bb.y, frame.ring) > 0) return bb
+  return frame.pole
+}
 
 /** Une zone dont le nom doit être posé (région ou département). */
 type AreaLabelItem = { frame: AreaFrame; name: string; kind: 'region' | 'dept' }
@@ -852,7 +891,12 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
         }
       }
       if (!pos) pos = place(frame, lines, fontSize, maxWidth, 'center')
-      L.marker(frame.toLatLng(frame.pole), {
+      // Le marqueur est posé au CENTRE VISUEL (centroïde) renvoyé par le
+      // placeur ; l'icône y centre le nom (+ décalage fin éventuel).
+      const anchorPt = pos
+        ? map.containerPointToLatLng(L.point(pos.anchor.x, pos.anchor.y))
+        : frame.toLatLng(frame.pole)
+      L.marker(anchorPt, {
         icon: areaLabelIcon(lines, kind, fontSize, maxWidth, pos?.dx ?? 0, pos?.dy ?? 0),
         interactive: false,
         keyboard: false,
@@ -868,7 +912,7 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
     for (const fontSize of sizes) {
       const pos = place(frame, wrapLabelWords(name, fontSize, maxWidth), fontSize, maxWidth, 'box')
       if (!pos) continue
-      L.marker(frame.toLatLng(frame.pole), {
+      L.marker(map.containerPointToLatLng(L.point(pos.anchor.x, pos.anchor.y)), {
         icon: areaLabelIcon(
           wrapLabelWords(name, fontSize, maxWidth),
           kind,
@@ -895,7 +939,7 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
           'center',
         )
         if (!pos) continue
-        L.marker(frame.toLatLng(frame.pole), {
+        L.marker(map.containerPointToLatLng(L.point(pos.anchor.x, pos.anchor.y)), {
           icon: areaLabelIcon(
             wrapLabelWords(name, fontSize, maxWidth),
             kind,
