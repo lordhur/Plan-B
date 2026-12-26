@@ -70,6 +70,7 @@ export type UserMinAggregateOutputType = {
   avatarUrl: string | null
   coverImage: string | null
   lastSeenAt: Date | null
+  showOnlineStatus: boolean | null
   videoUrl: string | null
   instagram: string | null
   tiktok: string | null
@@ -89,6 +90,7 @@ export type UserMinAggregateOutputType = {
   isActive: boolean | null
   isBanned: boolean | null
   banReason: string | null
+  role: string | null
   lastActiveAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -116,6 +118,7 @@ export type UserMaxAggregateOutputType = {
   avatarUrl: string | null
   coverImage: string | null
   lastSeenAt: Date | null
+  showOnlineStatus: boolean | null
   videoUrl: string | null
   instagram: string | null
   tiktok: string | null
@@ -135,6 +138,7 @@ export type UserMaxAggregateOutputType = {
   isActive: boolean | null
   isBanned: boolean | null
   banReason: string | null
+  role: string | null
   lastActiveAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -162,6 +166,7 @@ export type UserCountAggregateOutputType = {
   avatarUrl: number
   coverImage: number
   lastSeenAt: number
+  showOnlineStatus: number
   videoUrl: number
   instagram: number
   tiktok: number
@@ -182,6 +187,7 @@ export type UserCountAggregateOutputType = {
   isActive: number
   isBanned: number
   banReason: number
+  role: number
   lastActiveAt: number
   createdAt: number
   updatedAt: number
@@ -233,6 +239,7 @@ export type UserMinAggregateInputType = {
   avatarUrl?: true
   coverImage?: true
   lastSeenAt?: true
+  showOnlineStatus?: true
   videoUrl?: true
   instagram?: true
   tiktok?: true
@@ -252,6 +259,7 @@ export type UserMinAggregateInputType = {
   isActive?: true
   isBanned?: true
   banReason?: true
+  role?: true
   lastActiveAt?: true
   createdAt?: true
   updatedAt?: true
@@ -279,6 +287,7 @@ export type UserMaxAggregateInputType = {
   avatarUrl?: true
   coverImage?: true
   lastSeenAt?: true
+  showOnlineStatus?: true
   videoUrl?: true
   instagram?: true
   tiktok?: true
@@ -298,6 +307,7 @@ export type UserMaxAggregateInputType = {
   isActive?: true
   isBanned?: true
   banReason?: true
+  role?: true
   lastActiveAt?: true
   createdAt?: true
   updatedAt?: true
@@ -325,6 +335,7 @@ export type UserCountAggregateInputType = {
   avatarUrl?: true
   coverImage?: true
   lastSeenAt?: true
+  showOnlineStatus?: true
   videoUrl?: true
   instagram?: true
   tiktok?: true
@@ -345,6 +356,7 @@ export type UserCountAggregateInputType = {
   isActive?: true
   isBanned?: true
   banReason?: true
+  role?: true
   lastActiveAt?: true
   createdAt?: true
   updatedAt?: true
@@ -459,6 +471,7 @@ export type UserGroupByOutputType = {
   avatarUrl: string | null
   coverImage: string | null
   lastSeenAt: Date | null
+  showOnlineStatus: boolean
   videoUrl: string | null
   instagram: string | null
   tiktok: string | null
@@ -479,6 +492,7 @@ export type UserGroupByOutputType = {
   isActive: boolean
   isBanned: boolean
   banReason: string | null
+  role: string
   lastActiveAt: Date
   createdAt: Date
   updatedAt: Date
@@ -529,6 +543,7 @@ export type UserWhereInput = {
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   coverImage?: Prisma.StringNullableFilter<"User"> | string | null
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  showOnlineStatus?: Prisma.BoolFilter<"User"> | boolean
   videoUrl?: Prisma.StringNullableFilter<"User"> | string | null
   instagram?: Prisma.StringNullableFilter<"User"> | string | null
   tiktok?: Prisma.StringNullableFilter<"User"> | string | null
@@ -549,6 +564,7 @@ export type UserWhereInput = {
   isActive?: Prisma.BoolFilter<"User"> | boolean
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   banReason?: Prisma.StringNullableFilter<"User"> | string | null
+  role?: Prisma.StringFilter<"User"> | string
   lastActiveAt?: Prisma.DateTimeFilter<"User"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -621,6 +637,7 @@ export type UserOrderByWithRelationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  showOnlineStatus?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   instagram?: Prisma.SortOrderInput | Prisma.SortOrder
   tiktok?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -641,6 +658,7 @@ export type UserOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   banReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  role?: Prisma.SortOrder
   lastActiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -716,6 +734,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   coverImage?: Prisma.StringNullableFilter<"User"> | string | null
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  showOnlineStatus?: Prisma.BoolFilter<"User"> | boolean
   videoUrl?: Prisma.StringNullableFilter<"User"> | string | null
   instagram?: Prisma.StringNullableFilter<"User"> | string | null
   tiktok?: Prisma.StringNullableFilter<"User"> | string | null
@@ -736,6 +755,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"User"> | boolean
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   banReason?: Prisma.StringNullableFilter<"User"> | string | null
+  role?: Prisma.StringFilter<"User"> | string
   lastActiveAt?: Prisma.DateTimeFilter<"User"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -808,6 +828,7 @@ export type UserOrderByWithAggregationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  showOnlineStatus?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   instagram?: Prisma.SortOrderInput | Prisma.SortOrder
   tiktok?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -828,6 +849,7 @@ export type UserOrderByWithAggregationInput = {
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   banReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  role?: Prisma.SortOrder
   lastActiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -863,6 +885,7 @@ export type UserScalarWhereWithAggregatesInput = {
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   coverImage?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   lastSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  showOnlineStatus?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   videoUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   instagram?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   tiktok?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -883,6 +906,7 @@ export type UserScalarWhereWithAggregatesInput = {
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   isBanned?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   banReason?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  role?: Prisma.StringWithAggregatesFilter<"User"> | string
   lastActiveAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -910,6 +934,7 @@ export type UserCreateInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -930,6 +955,7 @@ export type UserCreateInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1002,6 +1028,7 @@ export type UserUncheckedCreateInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -1022,6 +1049,7 @@ export type UserUncheckedCreateInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1094,6 +1122,7 @@ export type UserUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1114,6 +1143,7 @@ export type UserUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1186,6 +1216,7 @@ export type UserUncheckedUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1206,6 +1237,7 @@ export type UserUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1278,6 +1310,7 @@ export type UserCreateManyInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -1298,6 +1331,7 @@ export type UserCreateManyInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1325,6 +1359,7 @@ export type UserUpdateManyMutationInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1345,6 +1380,7 @@ export type UserUpdateManyMutationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1372,6 +1408,7 @@ export type UserUncheckedUpdateManyInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1392,6 +1429,7 @@ export type UserUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1419,6 +1457,7 @@ export type UserCountOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   coverImage?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
+  showOnlineStatus?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
   instagram?: Prisma.SortOrder
   tiktok?: Prisma.SortOrder
@@ -1439,6 +1478,7 @@ export type UserCountOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   banReason?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   lastActiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1477,6 +1517,7 @@ export type UserMaxOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   coverImage?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
+  showOnlineStatus?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
   instagram?: Prisma.SortOrder
   tiktok?: Prisma.SortOrder
@@ -1496,6 +1537,7 @@ export type UserMaxOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   banReason?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   lastActiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1523,6 +1565,7 @@ export type UserMinOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   coverImage?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrder
+  showOnlineStatus?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
   instagram?: Prisma.SortOrder
   tiktok?: Prisma.SortOrder
@@ -1542,6 +1585,7 @@ export type UserMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   banReason?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   lastActiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -2342,6 +2386,7 @@ export type UserCreateWithoutProfilePhotosInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -2362,6 +2407,7 @@ export type UserCreateWithoutProfilePhotosInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2433,6 +2479,7 @@ export type UserUncheckedCreateWithoutProfilePhotosInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -2453,6 +2500,7 @@ export type UserUncheckedCreateWithoutProfilePhotosInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2540,6 +2588,7 @@ export type UserUpdateWithoutProfilePhotosInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2560,6 +2609,7 @@ export type UserUpdateWithoutProfilePhotosInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2631,6 +2681,7 @@ export type UserUncheckedUpdateWithoutProfilePhotosInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2651,6 +2702,7 @@ export type UserUncheckedUpdateWithoutProfilePhotosInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2722,6 +2774,7 @@ export type UserCreateWithoutPhotoAlbumsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -2742,6 +2795,7 @@ export type UserCreateWithoutPhotoAlbumsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2813,6 +2867,7 @@ export type UserUncheckedCreateWithoutPhotoAlbumsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -2833,6 +2888,7 @@ export type UserUncheckedCreateWithoutPhotoAlbumsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2920,6 +2976,7 @@ export type UserUpdateWithoutPhotoAlbumsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2940,6 +2997,7 @@ export type UserUpdateWithoutPhotoAlbumsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3011,6 +3069,7 @@ export type UserUncheckedUpdateWithoutPhotoAlbumsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3031,6 +3090,7 @@ export type UserUncheckedUpdateWithoutPhotoAlbumsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3102,6 +3162,7 @@ export type UserCreateWithoutConnectedAccountsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -3122,6 +3183,7 @@ export type UserCreateWithoutConnectedAccountsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3193,6 +3255,7 @@ export type UserUncheckedCreateWithoutConnectedAccountsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -3213,6 +3276,7 @@ export type UserUncheckedCreateWithoutConnectedAccountsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3300,6 +3364,7 @@ export type UserUpdateWithoutConnectedAccountsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3320,6 +3385,7 @@ export type UserUpdateWithoutConnectedAccountsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3391,6 +3457,7 @@ export type UserUncheckedUpdateWithoutConnectedAccountsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3411,6 +3478,7 @@ export type UserUncheckedUpdateWithoutConnectedAccountsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3482,6 +3550,7 @@ export type UserCreateWithoutVerificationCodesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -3502,6 +3571,7 @@ export type UserCreateWithoutVerificationCodesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3573,6 +3643,7 @@ export type UserUncheckedCreateWithoutVerificationCodesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -3593,6 +3664,7 @@ export type UserUncheckedCreateWithoutVerificationCodesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3680,6 +3752,7 @@ export type UserUpdateWithoutVerificationCodesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3700,6 +3773,7 @@ export type UserUpdateWithoutVerificationCodesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3771,6 +3845,7 @@ export type UserUncheckedUpdateWithoutVerificationCodesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3791,6 +3866,7 @@ export type UserUncheckedUpdateWithoutVerificationCodesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3862,6 +3938,7 @@ export type UserCreateWithoutInterestsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -3882,6 +3959,7 @@ export type UserCreateWithoutInterestsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3953,6 +4031,7 @@ export type UserUncheckedCreateWithoutInterestsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -3973,6 +4052,7 @@ export type UserUncheckedCreateWithoutInterestsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4068,6 +4148,7 @@ export type UserScalarWhereInput = {
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   coverImage?: Prisma.StringNullableFilter<"User"> | string | null
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  showOnlineStatus?: Prisma.BoolFilter<"User"> | boolean
   videoUrl?: Prisma.StringNullableFilter<"User"> | string | null
   instagram?: Prisma.StringNullableFilter<"User"> | string | null
   tiktok?: Prisma.StringNullableFilter<"User"> | string | null
@@ -4088,6 +4169,7 @@ export type UserScalarWhereInput = {
   isActive?: Prisma.BoolFilter<"User"> | boolean
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   banReason?: Prisma.StringNullableFilter<"User"> | string | null
+  role?: Prisma.StringFilter<"User"> | string
   lastActiveAt?: Prisma.DateTimeFilter<"User"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -4115,6 +4197,7 @@ export type UserCreateWithoutBadgesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -4135,6 +4218,7 @@ export type UserCreateWithoutBadgesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4206,6 +4290,7 @@ export type UserUncheckedCreateWithoutBadgesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -4226,6 +4311,7 @@ export type UserUncheckedCreateWithoutBadgesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4313,6 +4399,7 @@ export type UserUpdateWithoutBadgesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4333,6 +4420,7 @@ export type UserUpdateWithoutBadgesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4404,6 +4492,7 @@ export type UserUncheckedUpdateWithoutBadgesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4424,6 +4513,7 @@ export type UserUncheckedUpdateWithoutBadgesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4495,6 +4585,7 @@ export type UserCreateWithoutSentFriendRequestsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -4515,6 +4606,7 @@ export type UserCreateWithoutSentFriendRequestsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4586,6 +4678,7 @@ export type UserUncheckedCreateWithoutSentFriendRequestsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -4606,6 +4699,7 @@ export type UserUncheckedCreateWithoutSentFriendRequestsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4682,6 +4776,7 @@ export type UserCreateWithoutReceivedFriendRequestsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -4702,6 +4797,7 @@ export type UserCreateWithoutReceivedFriendRequestsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4773,6 +4869,7 @@ export type UserUncheckedCreateWithoutReceivedFriendRequestsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -4793,6 +4890,7 @@ export type UserUncheckedCreateWithoutReceivedFriendRequestsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4880,6 +4978,7 @@ export type UserUpdateWithoutSentFriendRequestsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4900,6 +4999,7 @@ export type UserUpdateWithoutSentFriendRequestsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4971,6 +5071,7 @@ export type UserUncheckedUpdateWithoutSentFriendRequestsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4991,6 +5092,7 @@ export type UserUncheckedUpdateWithoutSentFriendRequestsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5073,6 +5175,7 @@ export type UserUpdateWithoutReceivedFriendRequestsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5093,6 +5196,7 @@ export type UserUpdateWithoutReceivedFriendRequestsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5164,6 +5268,7 @@ export type UserUncheckedUpdateWithoutReceivedFriendRequestsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5184,6 +5289,7 @@ export type UserUncheckedUpdateWithoutReceivedFriendRequestsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5255,6 +5361,7 @@ export type UserCreateWithoutFriendshipsAInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -5275,6 +5382,7 @@ export type UserCreateWithoutFriendshipsAInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5346,6 +5454,7 @@ export type UserUncheckedCreateWithoutFriendshipsAInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -5366,6 +5475,7 @@ export type UserUncheckedCreateWithoutFriendshipsAInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5442,6 +5552,7 @@ export type UserCreateWithoutFriendshipsBInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -5462,6 +5573,7 @@ export type UserCreateWithoutFriendshipsBInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5533,6 +5645,7 @@ export type UserUncheckedCreateWithoutFriendshipsBInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -5553,6 +5666,7 @@ export type UserUncheckedCreateWithoutFriendshipsBInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5640,6 +5754,7 @@ export type UserUpdateWithoutFriendshipsAInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5660,6 +5775,7 @@ export type UserUpdateWithoutFriendshipsAInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5731,6 +5847,7 @@ export type UserUncheckedUpdateWithoutFriendshipsAInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5751,6 +5868,7 @@ export type UserUncheckedUpdateWithoutFriendshipsAInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5833,6 +5951,7 @@ export type UserUpdateWithoutFriendshipsBInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5853,6 +5972,7 @@ export type UserUpdateWithoutFriendshipsBInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5924,6 +6044,7 @@ export type UserUncheckedUpdateWithoutFriendshipsBInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5944,6 +6065,7 @@ export type UserUncheckedUpdateWithoutFriendshipsBInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6015,6 +6137,7 @@ export type UserCreateWithoutEventLikesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -6035,6 +6158,7 @@ export type UserCreateWithoutEventLikesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6106,6 +6230,7 @@ export type UserUncheckedCreateWithoutEventLikesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -6126,6 +6251,7 @@ export type UserUncheckedCreateWithoutEventLikesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6213,6 +6339,7 @@ export type UserUpdateWithoutEventLikesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6233,6 +6360,7 @@ export type UserUpdateWithoutEventLikesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6304,6 +6432,7 @@ export type UserUncheckedUpdateWithoutEventLikesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6324,6 +6453,7 @@ export type UserUncheckedUpdateWithoutEventLikesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6395,6 +6525,7 @@ export type UserCreateWithoutFavoriteCategoriesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -6415,6 +6546,7 @@ export type UserCreateWithoutFavoriteCategoriesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6486,6 +6618,7 @@ export type UserUncheckedCreateWithoutFavoriteCategoriesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -6506,6 +6639,7 @@ export type UserUncheckedCreateWithoutFavoriteCategoriesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6598,6 +6732,7 @@ export type UserCreateWithoutOrganizedEventsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -6618,6 +6753,7 @@ export type UserCreateWithoutOrganizedEventsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6689,6 +6825,7 @@ export type UserUncheckedCreateWithoutOrganizedEventsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -6709,6 +6846,7 @@ export type UserUncheckedCreateWithoutOrganizedEventsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6796,6 +6934,7 @@ export type UserUpdateWithoutOrganizedEventsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6816,6 +6955,7 @@ export type UserUpdateWithoutOrganizedEventsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6887,6 +7027,7 @@ export type UserUncheckedUpdateWithoutOrganizedEventsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6907,6 +7048,7 @@ export type UserUncheckedUpdateWithoutOrganizedEventsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6978,6 +7120,7 @@ export type UserCreateWithoutEventParticipationsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -6998,6 +7141,7 @@ export type UserCreateWithoutEventParticipationsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7069,6 +7213,7 @@ export type UserUncheckedCreateWithoutEventParticipationsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -7089,6 +7234,7 @@ export type UserUncheckedCreateWithoutEventParticipationsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7176,6 +7322,7 @@ export type UserUpdateWithoutEventParticipationsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7196,6 +7343,7 @@ export type UserUpdateWithoutEventParticipationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7267,6 +7415,7 @@ export type UserUncheckedUpdateWithoutEventParticipationsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7287,6 +7436,7 @@ export type UserUncheckedUpdateWithoutEventParticipationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7358,6 +7508,7 @@ export type UserCreateWithoutStoriesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -7378,6 +7529,7 @@ export type UserCreateWithoutStoriesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7449,6 +7601,7 @@ export type UserUncheckedCreateWithoutStoriesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -7469,6 +7622,7 @@ export type UserUncheckedCreateWithoutStoriesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7556,6 +7710,7 @@ export type UserUpdateWithoutStoriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7576,6 +7731,7 @@ export type UserUpdateWithoutStoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7647,6 +7803,7 @@ export type UserUncheckedUpdateWithoutStoriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7667,6 +7824,7 @@ export type UserUncheckedUpdateWithoutStoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7738,6 +7896,7 @@ export type UserCreateWithoutSavedStoriesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -7758,6 +7917,7 @@ export type UserCreateWithoutSavedStoriesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7829,6 +7989,7 @@ export type UserUncheckedCreateWithoutSavedStoriesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -7849,6 +8010,7 @@ export type UserUncheckedCreateWithoutSavedStoriesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7936,6 +8098,7 @@ export type UserUpdateWithoutSavedStoriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7956,6 +8119,7 @@ export type UserUpdateWithoutSavedStoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8027,6 +8191,7 @@ export type UserUncheckedUpdateWithoutSavedStoriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8047,6 +8212,7 @@ export type UserUncheckedUpdateWithoutSavedStoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8118,6 +8284,7 @@ export type UserCreateWithoutStoryLikesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -8138,6 +8305,7 @@ export type UserCreateWithoutStoryLikesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8209,6 +8377,7 @@ export type UserUncheckedCreateWithoutStoryLikesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -8229,6 +8398,7 @@ export type UserUncheckedCreateWithoutStoryLikesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8316,6 +8486,7 @@ export type UserUpdateWithoutStoryLikesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8336,6 +8507,7 @@ export type UserUpdateWithoutStoryLikesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8407,6 +8579,7 @@ export type UserUncheckedUpdateWithoutStoryLikesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8427,6 +8600,7 @@ export type UserUncheckedUpdateWithoutStoryLikesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8498,6 +8672,7 @@ export type UserCreateWithoutWaitlistEntriesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -8518,6 +8693,7 @@ export type UserCreateWithoutWaitlistEntriesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8589,6 +8765,7 @@ export type UserUncheckedCreateWithoutWaitlistEntriesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -8609,6 +8786,7 @@ export type UserUncheckedCreateWithoutWaitlistEntriesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8696,6 +8874,7 @@ export type UserUpdateWithoutWaitlistEntriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8716,6 +8895,7 @@ export type UserUpdateWithoutWaitlistEntriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8787,6 +8967,7 @@ export type UserUncheckedUpdateWithoutWaitlistEntriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8807,6 +8988,7 @@ export type UserUncheckedUpdateWithoutWaitlistEntriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8878,6 +9060,7 @@ export type UserCreateWithoutEventInvitationsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -8898,6 +9081,7 @@ export type UserCreateWithoutEventInvitationsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8969,6 +9153,7 @@ export type UserUncheckedCreateWithoutEventInvitationsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -8989,6 +9174,7 @@ export type UserUncheckedCreateWithoutEventInvitationsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9076,6 +9262,7 @@ export type UserUpdateWithoutEventInvitationsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9096,6 +9283,7 @@ export type UserUpdateWithoutEventInvitationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9167,6 +9355,7 @@ export type UserUncheckedUpdateWithoutEventInvitationsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9187,6 +9376,7 @@ export type UserUncheckedUpdateWithoutEventInvitationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9258,6 +9448,7 @@ export type UserCreateWithoutEventChatMessagesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -9278,6 +9469,7 @@ export type UserCreateWithoutEventChatMessagesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9349,6 +9541,7 @@ export type UserUncheckedCreateWithoutEventChatMessagesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -9369,6 +9562,7 @@ export type UserUncheckedCreateWithoutEventChatMessagesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9456,6 +9650,7 @@ export type UserUpdateWithoutEventChatMessagesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9476,6 +9671,7 @@ export type UserUpdateWithoutEventChatMessagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9547,6 +9743,7 @@ export type UserUncheckedUpdateWithoutEventChatMessagesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9567,6 +9764,7 @@ export type UserUncheckedUpdateWithoutEventChatMessagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9638,6 +9836,7 @@ export type UserCreateWithoutConversationMembersInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -9658,6 +9857,7 @@ export type UserCreateWithoutConversationMembersInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9729,6 +9929,7 @@ export type UserUncheckedCreateWithoutConversationMembersInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -9749,6 +9950,7 @@ export type UserUncheckedCreateWithoutConversationMembersInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9836,6 +10038,7 @@ export type UserUpdateWithoutConversationMembersInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9856,6 +10059,7 @@ export type UserUpdateWithoutConversationMembersInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9927,6 +10131,7 @@ export type UserUncheckedUpdateWithoutConversationMembersInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9947,6 +10152,7 @@ export type UserUncheckedUpdateWithoutConversationMembersInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10018,6 +10224,7 @@ export type UserCreateWithoutMessageHidesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -10038,6 +10245,7 @@ export type UserCreateWithoutMessageHidesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10109,6 +10317,7 @@ export type UserUncheckedCreateWithoutMessageHidesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -10129,6 +10338,7 @@ export type UserUncheckedCreateWithoutMessageHidesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10216,6 +10426,7 @@ export type UserUpdateWithoutMessageHidesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10236,6 +10447,7 @@ export type UserUpdateWithoutMessageHidesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10307,6 +10519,7 @@ export type UserUncheckedUpdateWithoutMessageHidesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10327,6 +10540,7 @@ export type UserUncheckedUpdateWithoutMessageHidesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10398,6 +10612,7 @@ export type UserCreateWithoutBlocksGivenInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -10418,6 +10633,7 @@ export type UserCreateWithoutBlocksGivenInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10489,6 +10705,7 @@ export type UserUncheckedCreateWithoutBlocksGivenInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -10509,6 +10726,7 @@ export type UserUncheckedCreateWithoutBlocksGivenInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10585,6 +10803,7 @@ export type UserCreateWithoutBlocksReceivedInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -10605,6 +10824,7 @@ export type UserCreateWithoutBlocksReceivedInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10676,6 +10896,7 @@ export type UserUncheckedCreateWithoutBlocksReceivedInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -10696,6 +10917,7 @@ export type UserUncheckedCreateWithoutBlocksReceivedInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10783,6 +11005,7 @@ export type UserUpdateWithoutBlocksGivenInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10803,6 +11026,7 @@ export type UserUpdateWithoutBlocksGivenInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10874,6 +11098,7 @@ export type UserUncheckedUpdateWithoutBlocksGivenInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10894,6 +11119,7 @@ export type UserUncheckedUpdateWithoutBlocksGivenInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10976,6 +11202,7 @@ export type UserUpdateWithoutBlocksReceivedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10996,6 +11223,7 @@ export type UserUpdateWithoutBlocksReceivedInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11067,6 +11295,7 @@ export type UserUncheckedUpdateWithoutBlocksReceivedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11087,6 +11316,7 @@ export type UserUncheckedUpdateWithoutBlocksReceivedInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11158,6 +11388,7 @@ export type UserCreateWithoutSentMessagesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -11178,6 +11409,7 @@ export type UserCreateWithoutSentMessagesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11249,6 +11481,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -11269,6 +11502,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11345,6 +11579,7 @@ export type UserCreateWithoutReceivedMessagesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -11365,6 +11600,7 @@ export type UserCreateWithoutReceivedMessagesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11436,6 +11672,7 @@ export type UserUncheckedCreateWithoutReceivedMessagesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -11456,6 +11693,7 @@ export type UserUncheckedCreateWithoutReceivedMessagesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11543,6 +11781,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11563,6 +11802,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11634,6 +11874,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11654,6 +11895,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11736,6 +11978,7 @@ export type UserUpdateWithoutReceivedMessagesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11756,6 +11999,7 @@ export type UserUpdateWithoutReceivedMessagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11827,6 +12071,7 @@ export type UserUncheckedUpdateWithoutReceivedMessagesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11847,6 +12092,7 @@ export type UserUncheckedUpdateWithoutReceivedMessagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11918,6 +12164,7 @@ export type UserCreateWithoutUploadedMediaInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -11938,6 +12185,7 @@ export type UserCreateWithoutUploadedMediaInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12009,6 +12257,7 @@ export type UserUncheckedCreateWithoutUploadedMediaInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -12029,6 +12278,7 @@ export type UserUncheckedCreateWithoutUploadedMediaInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12116,6 +12366,7 @@ export type UserUpdateWithoutUploadedMediaInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12136,6 +12387,7 @@ export type UserUpdateWithoutUploadedMediaInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12207,6 +12459,7 @@ export type UserUncheckedUpdateWithoutUploadedMediaInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12227,6 +12480,7 @@ export type UserUncheckedUpdateWithoutUploadedMediaInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12298,6 +12552,7 @@ export type UserCreateWithoutMediaIdentificationsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -12318,6 +12573,7 @@ export type UserCreateWithoutMediaIdentificationsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12389,6 +12645,7 @@ export type UserUncheckedCreateWithoutMediaIdentificationsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -12409,6 +12666,7 @@ export type UserUncheckedCreateWithoutMediaIdentificationsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12496,6 +12754,7 @@ export type UserUpdateWithoutMediaIdentificationsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12516,6 +12775,7 @@ export type UserUpdateWithoutMediaIdentificationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12587,6 +12847,7 @@ export type UserUncheckedUpdateWithoutMediaIdentificationsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12607,6 +12868,7 @@ export type UserUncheckedUpdateWithoutMediaIdentificationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12678,6 +12940,7 @@ export type UserCreateWithoutRatingsGivenInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -12698,6 +12961,7 @@ export type UserCreateWithoutRatingsGivenInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12769,6 +13033,7 @@ export type UserUncheckedCreateWithoutRatingsGivenInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -12789,6 +13054,7 @@ export type UserUncheckedCreateWithoutRatingsGivenInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12865,6 +13131,7 @@ export type UserCreateWithoutRatingsReceivedInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -12885,6 +13152,7 @@ export type UserCreateWithoutRatingsReceivedInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12956,6 +13224,7 @@ export type UserUncheckedCreateWithoutRatingsReceivedInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -12976,6 +13245,7 @@ export type UserUncheckedCreateWithoutRatingsReceivedInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13063,6 +13333,7 @@ export type UserUpdateWithoutRatingsGivenInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13083,6 +13354,7 @@ export type UserUpdateWithoutRatingsGivenInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13154,6 +13426,7 @@ export type UserUncheckedUpdateWithoutRatingsGivenInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13174,6 +13447,7 @@ export type UserUncheckedUpdateWithoutRatingsGivenInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13256,6 +13530,7 @@ export type UserUpdateWithoutRatingsReceivedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13276,6 +13551,7 @@ export type UserUpdateWithoutRatingsReceivedInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13347,6 +13623,7 @@ export type UserUncheckedUpdateWithoutRatingsReceivedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13367,6 +13644,7 @@ export type UserUncheckedUpdateWithoutRatingsReceivedInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13438,6 +13716,7 @@ export type UserCreateWithoutReportsMadeInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -13458,6 +13737,7 @@ export type UserCreateWithoutReportsMadeInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13529,6 +13809,7 @@ export type UserUncheckedCreateWithoutReportsMadeInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -13549,6 +13830,7 @@ export type UserUncheckedCreateWithoutReportsMadeInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13625,6 +13907,7 @@ export type UserCreateWithoutReportsReceivedInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -13645,6 +13928,7 @@ export type UserCreateWithoutReportsReceivedInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13716,6 +14000,7 @@ export type UserUncheckedCreateWithoutReportsReceivedInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -13736,6 +14021,7 @@ export type UserUncheckedCreateWithoutReportsReceivedInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13823,6 +14109,7 @@ export type UserUpdateWithoutReportsMadeInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13843,6 +14130,7 @@ export type UserUpdateWithoutReportsMadeInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13914,6 +14202,7 @@ export type UserUncheckedUpdateWithoutReportsMadeInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13934,6 +14223,7 @@ export type UserUncheckedUpdateWithoutReportsMadeInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14016,6 +14306,7 @@ export type UserUpdateWithoutReportsReceivedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14036,6 +14327,7 @@ export type UserUpdateWithoutReportsReceivedInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14107,6 +14399,7 @@ export type UserUncheckedUpdateWithoutReportsReceivedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14127,6 +14420,7 @@ export type UserUncheckedUpdateWithoutReportsReceivedInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14198,6 +14492,7 @@ export type UserCreateWithoutOfferedRidesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -14218,6 +14513,7 @@ export type UserCreateWithoutOfferedRidesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14289,6 +14585,7 @@ export type UserUncheckedCreateWithoutOfferedRidesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -14309,6 +14606,7 @@ export type UserUncheckedCreateWithoutOfferedRidesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14396,6 +14694,7 @@ export type UserUpdateWithoutOfferedRidesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14416,6 +14715,7 @@ export type UserUpdateWithoutOfferedRidesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14487,6 +14787,7 @@ export type UserUncheckedUpdateWithoutOfferedRidesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14507,6 +14808,7 @@ export type UserUncheckedUpdateWithoutOfferedRidesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14578,6 +14880,7 @@ export type UserCreateWithoutCarpoolRequestsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -14598,6 +14901,7 @@ export type UserCreateWithoutCarpoolRequestsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14669,6 +14973,7 @@ export type UserUncheckedCreateWithoutCarpoolRequestsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -14689,6 +14994,7 @@ export type UserUncheckedCreateWithoutCarpoolRequestsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14776,6 +15082,7 @@ export type UserUpdateWithoutCarpoolRequestsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14796,6 +15103,7 @@ export type UserUpdateWithoutCarpoolRequestsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14867,6 +15175,7 @@ export type UserUncheckedUpdateWithoutCarpoolRequestsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14887,6 +15196,7 @@ export type UserUncheckedUpdateWithoutCarpoolRequestsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14958,6 +15268,7 @@ export type UserCreateWithoutOwnedPagesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -14978,6 +15289,7 @@ export type UserCreateWithoutOwnedPagesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15049,6 +15361,7 @@ export type UserUncheckedCreateWithoutOwnedPagesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -15069,6 +15382,7 @@ export type UserUncheckedCreateWithoutOwnedPagesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15156,6 +15470,7 @@ export type UserUpdateWithoutOwnedPagesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15176,6 +15491,7 @@ export type UserUpdateWithoutOwnedPagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15247,6 +15563,7 @@ export type UserUncheckedUpdateWithoutOwnedPagesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15267,6 +15584,7 @@ export type UserUncheckedUpdateWithoutOwnedPagesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15338,6 +15656,7 @@ export type UserCreateWithoutPageFollowsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -15358,6 +15677,7 @@ export type UserCreateWithoutPageFollowsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15429,6 +15749,7 @@ export type UserUncheckedCreateWithoutPageFollowsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -15449,6 +15770,7 @@ export type UserUncheckedCreateWithoutPageFollowsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15536,6 +15858,7 @@ export type UserUpdateWithoutPageFollowsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15556,6 +15879,7 @@ export type UserUpdateWithoutPageFollowsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15627,6 +15951,7 @@ export type UserUncheckedUpdateWithoutPageFollowsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15647,6 +15972,7 @@ export type UserUncheckedUpdateWithoutPageFollowsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15718,6 +16044,7 @@ export type UserCreateWithoutGroupMembershipsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -15738,6 +16065,7 @@ export type UserCreateWithoutGroupMembershipsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15809,6 +16137,7 @@ export type UserUncheckedCreateWithoutGroupMembershipsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -15829,6 +16158,7 @@ export type UserUncheckedCreateWithoutGroupMembershipsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15916,6 +16246,7 @@ export type UserUpdateWithoutGroupMembershipsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15936,6 +16267,7 @@ export type UserUpdateWithoutGroupMembershipsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16007,6 +16339,7 @@ export type UserUncheckedUpdateWithoutGroupMembershipsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16027,6 +16360,7 @@ export type UserUncheckedUpdateWithoutGroupMembershipsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16098,6 +16432,7 @@ export type UserCreateWithoutForumPostsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -16118,6 +16453,7 @@ export type UserCreateWithoutForumPostsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16189,6 +16525,7 @@ export type UserUncheckedCreateWithoutForumPostsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -16209,6 +16546,7 @@ export type UserUncheckedCreateWithoutForumPostsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16296,6 +16634,7 @@ export type UserUpdateWithoutForumPostsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16316,6 +16655,7 @@ export type UserUpdateWithoutForumPostsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16387,6 +16727,7 @@ export type UserUncheckedUpdateWithoutForumPostsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16407,6 +16748,7 @@ export type UserUncheckedUpdateWithoutForumPostsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16478,6 +16820,7 @@ export type UserCreateWithoutForumRepliesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -16498,6 +16841,7 @@ export type UserCreateWithoutForumRepliesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16569,6 +16913,7 @@ export type UserUncheckedCreateWithoutForumRepliesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -16589,6 +16934,7 @@ export type UserUncheckedCreateWithoutForumRepliesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16676,6 +17022,7 @@ export type UserUpdateWithoutForumRepliesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16696,6 +17043,7 @@ export type UserUpdateWithoutForumRepliesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16767,6 +17115,7 @@ export type UserUncheckedUpdateWithoutForumRepliesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16787,6 +17136,7 @@ export type UserUncheckedUpdateWithoutForumRepliesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16858,6 +17208,7 @@ export type UserCreateWithoutRedeemedOffersInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -16878,6 +17229,7 @@ export type UserCreateWithoutRedeemedOffersInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16949,6 +17301,7 @@ export type UserUncheckedCreateWithoutRedeemedOffersInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -16969,6 +17322,7 @@ export type UserUncheckedCreateWithoutRedeemedOffersInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17056,6 +17410,7 @@ export type UserUpdateWithoutRedeemedOffersInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17076,6 +17431,7 @@ export type UserUpdateWithoutRedeemedOffersInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17147,6 +17503,7 @@ export type UserUncheckedUpdateWithoutRedeemedOffersInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17167,6 +17524,7 @@ export type UserUncheckedUpdateWithoutRedeemedOffersInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17238,6 +17596,7 @@ export type UserCreateWithoutSubscriptionInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -17258,6 +17617,7 @@ export type UserCreateWithoutSubscriptionInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17329,6 +17689,7 @@ export type UserUncheckedCreateWithoutSubscriptionInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -17349,6 +17710,7 @@ export type UserUncheckedCreateWithoutSubscriptionInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17436,6 +17798,7 @@ export type UserUpdateWithoutSubscriptionInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17456,6 +17819,7 @@ export type UserUpdateWithoutSubscriptionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17527,6 +17891,7 @@ export type UserUncheckedUpdateWithoutSubscriptionInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17547,6 +17912,7 @@ export type UserUncheckedUpdateWithoutSubscriptionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17618,6 +17984,7 @@ export type UserCreateWithoutLeaderboardEntriesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -17638,6 +18005,7 @@ export type UserCreateWithoutLeaderboardEntriesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17709,6 +18077,7 @@ export type UserUncheckedCreateWithoutLeaderboardEntriesInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -17729,6 +18098,7 @@ export type UserUncheckedCreateWithoutLeaderboardEntriesInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -17816,6 +18186,7 @@ export type UserUpdateWithoutLeaderboardEntriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17836,6 +18207,7 @@ export type UserUpdateWithoutLeaderboardEntriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17907,6 +18279,7 @@ export type UserUncheckedUpdateWithoutLeaderboardEntriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17927,6 +18300,7 @@ export type UserUncheckedUpdateWithoutLeaderboardEntriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -17998,6 +18372,7 @@ export type UserCreateWithoutNotificationsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -18018,6 +18393,7 @@ export type UserCreateWithoutNotificationsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -18089,6 +18465,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -18109,6 +18486,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -18196,6 +18574,7 @@ export type UserUpdateWithoutNotificationsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18216,6 +18595,7 @@ export type UserUpdateWithoutNotificationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18287,6 +18667,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18307,6 +18688,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18378,6 +18760,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -18398,6 +18781,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -18469,6 +18853,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -18489,6 +18874,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -18576,6 +18962,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18596,6 +18983,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18667,6 +19055,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18687,6 +19076,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -18758,6 +19148,7 @@ export type UserCreateWithoutIntroCardInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -18778,6 +19169,7 @@ export type UserCreateWithoutIntroCardInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -18849,6 +19241,7 @@ export type UserUncheckedCreateWithoutIntroCardInput = {
   avatarUrl?: string | null
   coverImage?: string | null
   lastSeenAt?: Date | string | null
+  showOnlineStatus?: boolean
   videoUrl?: string | null
   instagram?: string | null
   tiktok?: string | null
@@ -18869,6 +19262,7 @@ export type UserUncheckedCreateWithoutIntroCardInput = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: string | null
+  role?: string
   lastActiveAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -18956,6 +19350,7 @@ export type UserUpdateWithoutIntroCardInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18976,6 +19371,7 @@ export type UserUpdateWithoutIntroCardInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19047,6 +19443,7 @@ export type UserUncheckedUpdateWithoutIntroCardInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19067,6 +19464,7 @@ export type UserUncheckedUpdateWithoutIntroCardInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19138,6 +19536,7 @@ export type UserUpdateWithoutInterestsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19158,6 +19557,7 @@ export type UserUpdateWithoutInterestsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19229,6 +19629,7 @@ export type UserUncheckedUpdateWithoutInterestsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19249,6 +19650,7 @@ export type UserUncheckedUpdateWithoutInterestsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19320,6 +19722,7 @@ export type UserUncheckedUpdateManyWithoutInterestsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19340,6 +19743,7 @@ export type UserUncheckedUpdateManyWithoutInterestsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19367,6 +19771,7 @@ export type UserUpdateWithoutFavoriteCategoriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19387,6 +19792,7 @@ export type UserUpdateWithoutFavoriteCategoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19458,6 +19864,7 @@ export type UserUncheckedUpdateWithoutFavoriteCategoriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19478,6 +19885,7 @@ export type UserUncheckedUpdateWithoutFavoriteCategoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -19549,6 +19957,7 @@ export type UserUncheckedUpdateManyWithoutFavoriteCategoriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  showOnlineStatus?: Prisma.BoolFieldUpdateOperationsInput | boolean
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instagram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tiktok?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19569,6 +19978,7 @@ export type UserUncheckedUpdateManyWithoutFavoriteCategoriesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -20005,6 +20415,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   avatarUrl?: boolean
   coverImage?: boolean
   lastSeenAt?: boolean
+  showOnlineStatus?: boolean
   videoUrl?: boolean
   instagram?: boolean
   tiktok?: boolean
@@ -20025,6 +20436,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   isActive?: boolean
   isBanned?: boolean
   banReason?: boolean
+  role?: boolean
   lastActiveAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -20098,6 +20510,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   avatarUrl?: boolean
   coverImage?: boolean
   lastSeenAt?: boolean
+  showOnlineStatus?: boolean
   videoUrl?: boolean
   instagram?: boolean
   tiktok?: boolean
@@ -20118,6 +20531,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isActive?: boolean
   isBanned?: boolean
   banReason?: boolean
+  role?: boolean
   lastActiveAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -20145,6 +20559,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   avatarUrl?: boolean
   coverImage?: boolean
   lastSeenAt?: boolean
+  showOnlineStatus?: boolean
   videoUrl?: boolean
   instagram?: boolean
   tiktok?: boolean
@@ -20165,6 +20580,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isActive?: boolean
   isBanned?: boolean
   banReason?: boolean
+  role?: boolean
   lastActiveAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -20192,6 +20608,7 @@ export type UserSelectScalar = {
   avatarUrl?: boolean
   coverImage?: boolean
   lastSeenAt?: boolean
+  showOnlineStatus?: boolean
   videoUrl?: boolean
   instagram?: boolean
   tiktok?: boolean
@@ -20212,12 +20629,13 @@ export type UserSelectScalar = {
   isActive?: boolean
   isBanned?: boolean
   banReason?: boolean
+  role?: boolean
   lastActiveAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "emailVerified" | "phone" | "phoneVerified" | "passwordHash" | "firstName" | "lastName" | "displayName" | "dateOfBirth" | "gender" | "orientation" | "bio" | "profession" | "education" | "city" | "latitude" | "longitude" | "avatarUrl" | "coverImage" | "lastSeenAt" | "videoUrl" | "instagram" | "tiktok" | "youtube" | "spotify" | "socialLinks" | "privacyLevel" | "allowMessagesFrom" | "allowFriendRequests" | "showAge" | "showLastName" | "averageRating" | "totalRatings" | "trustScore" | "eventsCreated" | "eventsAttended" | "friendCount" | "isActive" | "isBanned" | "banReason" | "lastActiveAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "emailVerified" | "phone" | "phoneVerified" | "passwordHash" | "firstName" | "lastName" | "displayName" | "dateOfBirth" | "gender" | "orientation" | "bio" | "profession" | "education" | "city" | "latitude" | "longitude" | "avatarUrl" | "coverImage" | "lastSeenAt" | "showOnlineStatus" | "videoUrl" | "instagram" | "tiktok" | "youtube" | "spotify" | "socialLinks" | "privacyLevel" | "allowMessagesFrom" | "allowFriendRequests" | "showAge" | "showLastName" | "averageRating" | "totalRatings" | "trustScore" | "eventsCreated" | "eventsAttended" | "friendCount" | "isActive" | "isBanned" | "banReason" | "role" | "lastActiveAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profilePhotos?: boolean | Prisma.User$profilePhotosArgs<ExtArgs>
   photoAlbums?: boolean | Prisma.User$photoAlbumsArgs<ExtArgs>
@@ -20340,6 +20758,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     avatarUrl: string | null
     coverImage: string | null
     lastSeenAt: Date | null
+    showOnlineStatus: boolean
     videoUrl: string | null
     instagram: string | null
     tiktok: string | null
@@ -20360,6 +20779,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     isActive: boolean
     isBanned: boolean
     banReason: string | null
+    role: string
     lastActiveAt: Date
     createdAt: Date
     updatedAt: Date
@@ -20852,6 +21272,7 @@ export interface UserFieldRefs {
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
   readonly coverImage: Prisma.FieldRef<"User", 'String'>
   readonly lastSeenAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly showOnlineStatus: Prisma.FieldRef<"User", 'Boolean'>
   readonly videoUrl: Prisma.FieldRef<"User", 'String'>
   readonly instagram: Prisma.FieldRef<"User", 'String'>
   readonly tiktok: Prisma.FieldRef<"User", 'String'>
@@ -20872,6 +21293,7 @@ export interface UserFieldRefs {
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
   readonly isBanned: Prisma.FieldRef<"User", 'Boolean'>
   readonly banReason: Prisma.FieldRef<"User", 'String'>
+  readonly role: Prisma.FieldRef<"User", 'String'>
   readonly lastActiveAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>

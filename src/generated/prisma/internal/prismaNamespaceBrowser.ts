@@ -141,6 +141,7 @@ export const UserScalarFieldEnum = {
   avatarUrl: 'avatarUrl',
   coverImage: 'coverImage',
   lastSeenAt: 'lastSeenAt',
+  showOnlineStatus: 'showOnlineStatus',
   videoUrl: 'videoUrl',
   instagram: 'instagram',
   tiktok: 'tiktok',
@@ -161,6 +162,7 @@ export const UserScalarFieldEnum = {
   isActive: 'isActive',
   isBanned: 'isBanned',
   banReason: 'banReason',
+  role: 'role',
   lastActiveAt: 'lastActiveAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

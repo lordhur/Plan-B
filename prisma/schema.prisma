@@ -53,6 +53,7 @@ model User {
   avatarUrl     String? // Photo principale
   coverImage    String?  @db.Text // Photo de couverture (profil)
   lastSeenAt    DateTime? // Présence : dernier signe de vie (point vert « en ligne »)
+  showOnlineStatus Boolean @default(true) // Réglage : afficher publiquement le statut de présence
   videoUrl      String? // Vidéo de présentation
 
   // Réseaux sociaux affichés sur le profil
