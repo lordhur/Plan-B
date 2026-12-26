@@ -88,12 +88,11 @@ const config: Config = {
         'fg-muted': 'rgb(var(--fg-muted) / <alpha-value>)',
       },
       fontFamily: {
-        // (spec client) La police du site TELLE QU'ELLE ÉTAIT : la police
-        // système de l'appareil (Roboto sur Android). Elle est aussi envoyée
-        // à l'application (WebView Android = même police système) → rendu
-        // identique site / appli.
-        sans: ['system-ui', 'Roboto', 'Segoe UI', 'Arial', 'sans-serif'],
-        display: ['system-ui', 'Roboto', 'Segoe UI', 'Arial', 'sans-serif'],
+        // (spec client) RESTAURATION EXACTE de la police d'il y a 3-4 mises à
+        // jour : la pile d'origine, reprise au mot près depuis l'historique
+        // (ffea4956). L'appli charge le site → même police qu'à l'époque.
+        sans: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         '4xl': '2rem',
