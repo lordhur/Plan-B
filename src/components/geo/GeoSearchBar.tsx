@@ -289,36 +289,10 @@ export function GeoSearchBar({
 
   return (
     <div ref={wrapRef} className={cn('flex flex-wrap items-center gap-2', className)}>
-      {/* Rangée 1 (spec client) : l'emplacement fourni (« Voir la carte »)
-          À CÔTÉ de la jauge km — la jauge monte ici au lieu de flotter sous
-          les puces. Elle n'apparaît qu'après la validation du département
-          (ou quand une ville est choisie pour son km spécifique). */}
-      {(leading || showGauge) && (
-        <div className="flex w-full flex-wrap items-center gap-2">
-          {leading}
-          {showGauge && (
-            <div className="geo-pop flex min-w-[200px] flex-1 items-center gap-2 rounded-lg border border-border bg-bg-secondary/70 px-2.5 py-1.5">
-              <span className="whitespace-nowrap text-[11px] font-black tabular-nums text-primary-600">
-                {radiusKm} km
-              </span>
-              <input
-                type="range"
-                min={MIN_RADIUS_KM}
-                max={MAX_RADIUS_KM}
-                step={1}
-                value={radiusKm}
-                onChange={(e) => setRadiusKm(Number(e.target.value))}
-                className="radius-range min-w-0 flex-1 cursor-pointer"
-                aria-label={t('map_radius')}
-                aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
-              />
-              <span className="hidden min-w-0 shrink truncate text-[10px] leading-snug text-fg-muted sm:inline">
-                {cityPick ? t('map_radius_hint') : t('map_radius_zone_hint')}
-              </span>
-            </div>
-          )}
-        </div>
-      )}
+      {/* Rangée 1 : l'emplacement fourni (« Voir la carte »), seul sur sa
+          ligne — la jauge km vit maintenant DANS la bulle des puces, à
+          droite du département ou de la ville sélectionné (spec client). */}
+      {leading && <div className="flex w-full items-center gap-2">{leading}</div>}
 
       {/* Champ de recherche + propositions automatiques */}
       <div className="relative min-w-[200px] flex-1">
@@ -392,66 +366,95 @@ export function GeoSearchBar({
         )}
       </div>
 
-      {/* Puces du choix en cours : la région / le département / la ville
-          choisis restent visibles (rien ne disparaît). */}
-      {showChip && (
+      {/* Bulle sous la barre de recherche : les puces du choix en cours
+          (région / département / ville) + la jauge km À DROITE du département
+          ou de la ville sélectionné (spec client) + « Valider » à droite. */}
+      {(showChip || showGauge) && (
         <div className="geo-pop flex w-full flex-wrap items-center gap-1.5">
-          {filter?.type === 'region' && (
-            <button
-              type="button"
-              onClick={() => setFilter(null)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary-500/40 bg-primary-50 px-2.5 py-1 text-xs font-bold text-primary-700 transition-colors hover:bg-primary-100 dark:bg-primary-500/10 dark:text-primary-300 dark:hover:bg-primary-500/20"
-              aria-label={`${t('feed_search_region')} : ${filter.name} — retirer`}
-            >
-              <span className="max-w-[180px] truncate">{filter.name}</span>
-              <span className="text-[9px] font-black uppercase tracking-wide opacity-60">
-                {t('feed_search_region')}
-              </span>
-              <X className="h-3 w-3 opacity-70" aria-hidden />
-            </button>
+          {showChip && (
+            <>
+              {filter?.type === 'region' && (
+                <button
+                  type="button"
+                  onClick={() => setFilter(null)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-primary-500/40 bg-primary-50 px-2.5 py-1 text-xs font-bold text-primary-700 transition-colors hover:bg-primary-100 dark:bg-primary-500/10 dark:text-primary-300 dark:hover:bg-primary-500/20"
+                  aria-label={`${t('feed_search_region')} : ${filter.name} — retirer`}
+                >
+                  <span className="max-w-[180px] truncate">{filter.name}</span>
+                  <span className="text-[9px] font-black uppercase tracking-wide opacity-60">
+                    {t('feed_search_region')}
+                  </span>
+                  <X className="h-3 w-3 opacity-70" aria-hidden />
+                </button>
+              )}
+              {deptPick && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeptPick(null)
+                    setCityPick(null)
+                    setFilter(null)
+                  }}
+                  className="geo-pop inline-flex items-center gap-1.5 rounded-full border border-primary-500/40 bg-primary-50 px-2.5 py-1 text-xs font-bold text-primary-700 transition-colors hover:bg-primary-100 dark:bg-primary-500/10 dark:text-primary-300 dark:hover:bg-primary-500/20"
+                  aria-label={`${t('feed_search_dept')} : ${deptPick.name} — retirer`}
+                >
+                  <span className="max-w-[180px] truncate">{deptPick.name}</span>
+                  <span className="text-[9px] font-black uppercase tracking-wide opacity-60">
+                    {t('feed_search_dept')}
+                  </span>
+                  <X className="h-3 w-3 opacity-70" aria-hidden />
+                </button>
+              )}
+              {cityPick && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    // On revient au département choisi (ou à rien) : la puce
+                    // ville disparaît, la jauge suit l'état validé.
+                    setCityPick(null)
+                    if (deptPick) {
+                      const d = FRENCH_DEPTS.find((x) => x.code === deptPick.code)
+                      if (d && filter?.type === 'city')
+                        setFilter({ type: 'dept', name: d.name, bbox: d.bbox })
+                    } else if (filter?.type === 'city') {
+                      setFilter(null)
+                    }
+                  }}
+                  className="geo-pop inline-flex items-center gap-1.5 rounded-full border border-primary-600 bg-primary-600 px-2.5 py-1 text-xs font-bold text-white transition-colors hover:bg-primary-700"
+                  aria-label={`${t('feed_search_city')} : ${cityPick.name} — retirer`}
+                >
+                  <span className="max-w-[180px] truncate">{cityPick.name}</span>
+                  <span className="text-[9px] font-black uppercase tracking-wide opacity-80">
+                    {t('feed_search_city')}
+                  </span>
+                  <X className="h-3 w-3 opacity-90" aria-hidden />
+                </button>
+              )}
+            </>
           )}
-          {deptPick && (
-            <button
-              type="button"
-              onClick={() => {
-                setDeptPick(null)
-                setCityPick(null)
-                setFilter(null)
-              }}
-              className="geo-pop inline-flex items-center gap-1.5 rounded-full border border-primary-500/40 bg-primary-50 px-2.5 py-1 text-xs font-bold text-primary-700 transition-colors hover:bg-primary-100 dark:bg-primary-500/10 dark:text-primary-300 dark:hover:bg-primary-500/20"
-              aria-label={`${t('feed_search_dept')} : ${deptPick.name} — retirer`}
-            >
-              <span className="max-w-[180px] truncate">{deptPick.name}</span>
-              <span className="text-[9px] font-black uppercase tracking-wide opacity-60">
-                {t('feed_search_dept')}
+          {/* Jauge km DANS la bulle (spec client) : à droite du département
+              ou de la ville sélectionné. N'apparaît qu'après la validation
+              du département (ou quand une ville est choisie pour son km). */}
+          {showGauge && (
+            <div className="geo-pop flex min-w-[130px] flex-1 items-center gap-2 rounded-lg border border-border bg-bg-secondary/70 px-2.5 py-1.5">
+              <span className="whitespace-nowrap text-[11px] font-black tabular-nums text-primary-600">
+                {radiusKm} km
               </span>
-              <X className="h-3 w-3 opacity-70" aria-hidden />
-            </button>
-          )}
-          {cityPick && (
-            <button
-              type="button"
-              onClick={() => {
-                // On revient au département choisi (ou à rien) : la puce
-                // ville disparaît, la jauge suit l'état validé.
-                setCityPick(null)
-                if (deptPick) {
-                  const d = FRENCH_DEPTS.find((x) => x.code === deptPick.code)
-                  if (d && filter?.type === 'city')
-                    setFilter({ type: 'dept', name: d.name, bbox: d.bbox })
-                } else if (filter?.type === 'city') {
-                  setFilter(null)
-                }
-              }}
-              className="geo-pop inline-flex items-center gap-1.5 rounded-full border border-primary-600 bg-primary-600 px-2.5 py-1 text-xs font-bold text-white transition-colors hover:bg-primary-700"
-              aria-label={`${t('feed_search_city')} : ${cityPick.name} — retirer`}
-            >
-              <span className="max-w-[180px] truncate">{cityPick.name}</span>
-              <span className="text-[9px] font-black uppercase tracking-wide opacity-80">
-                {t('feed_search_city')}
+              <input
+                type="range"
+                min={MIN_RADIUS_KM}
+                max={MAX_RADIUS_KM}
+                step={1}
+                value={radiusKm}
+                onChange={(e) => setRadiusKm(Number(e.target.value))}
+                className="radius-range min-w-0 flex-1 cursor-pointer"
+                aria-label={t('map_radius')}
+                aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
+              />
+              <span className="hidden min-w-0 shrink truncate text-[10px] leading-snug text-fg-muted sm:inline">
+                {cityPick ? t('map_radius_hint') : t('map_radius_zone_hint')}
               </span>
-              <X className="h-3 w-3 opacity-90" aria-hidden />
-            </button>
+            </div>
           )}
           {/* « Valider » à droite des puces (emplacement demandé, spec
               client) : il confirme le département entier d'abord, puis la
