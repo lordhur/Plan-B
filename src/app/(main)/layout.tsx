@@ -1,5 +1,4 @@
 import { Navbar } from '@/components/layout/Navbar'
-import { MobileTabBar } from '@/components/layout/MobileTabBar'
 import { PresencePing } from '@/components/layout/PresencePing'
 import { MainShell } from '@/components/layout/MainShell'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
@@ -19,7 +18,6 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <MainShell>
         <ErrorBoundary>{children}</ErrorBoundary>
       </MainShell>
-      <MobileTabBar />
       <PresencePing />
     </div>
   )
