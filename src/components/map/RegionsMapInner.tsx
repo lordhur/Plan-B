@@ -847,12 +847,18 @@ function FitBox({ box, nonce }: { box: Box | null; nonce: number }) {
       const bounds = box
         ? L.latLngBounds([box.south, box.west], [box.north, box.east])
         : L.latLngBounds(FRANCE_BOUNDS as [number, number][])
-      // Cadrage ×1,5 PLUS GRAND (demande client : France, région et
-      // département) : zoom du fit (marge moyenne34 px, le bouton Valider
-      // n'est plus dans la carte) + log2(1,5) — la carte est en
-      // zoomSnap=0, le zoom fractionnaire tient donc parfaitement.
-      const z = Math.min(map.getBoundsZoom(bounds, false, L.point(34, 34)), 12)
-      map.setZoom(z + Math.log2(1.5), { animate, duration: 0.65 })
+      // Cadrage EXACT (demande client) : les frontières du niveau courant
+      // (France / région / département) restent à 10 px du bord du cadre.
+      // La carte est en zoomSnap=0 : le zoom fractionnaire rend la marge
+      // exacte au pixel près.
+      map.fitBounds(bounds, {
+        paddingTopLeft: L.point(10, 10),
+        paddingBottomRight: L.point(10, 10),
+        animate,
+        duration: 0.65,
+        easeLinearity: 0.22,
+        noMoveStart: true,
+      })
     } catch {
       /* cadre invalide : on ignore */
     }
@@ -1211,6 +1217,21 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
           },
         ).addTo(group)
         fadeInShapes(deptShapes)
+        // La région choisie reste VISIBLE quand on clique dessus (spec
+        // client) : contour épais par-dessus ses départements + son nom.
+        const regionOutline = L.geoJSON(geo.regions, {
+          filter: (f) => String(f.properties?.code ?? '') === regionSel.code,
+          style: () => ({
+            color: '#6d28d9',
+            weight: 2.6,
+            opacity: 0.95,
+            fill: false,
+            dashArray: undefined,
+          }),
+          interactive: false,
+        }).addTo(group)
+        const rFrame = cachedAreaFrame(`region:${regionSel.code}`, regionOutline)
+        if (rFrame) areaItems.push({ frame: rFrame, name: regionSel.name, kind: 'region' })
       } else if (level === 'cities' && deptSel) {
         // Fond : le département sélectionné — son nom s'affiche aussi (spec).
         const deptBg = L.geoJSON(geo.depts, {
@@ -1401,7 +1422,12 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
         ? `${regionSel?.name} — ${t('map_pick_dept')}`
         : `${deptSel?.name} — ${t('map_pick_city')}`
 
-  const canValidate = level === 'cities' ? !!citySel || !!box : !!box
+  // Valider accessible UNIQUEMENT après le choix du département (spec client) :
+  // au niveau villes, il confirme le département — ou la ville + son rayon.
+  const canValidate = level === 'cities' && !!deptSel
+  // Jauge km : uniquement quand on choisit la ville (département choisi),
+  // ou quand une ville / position est déjà le filtre actif (GPS inclus).
+  const showRadiusBar = (level === 'cities' && !!deptSel) || filter?.type === 'city'
 
   return (
     <div className="flex h-full min-h-0 flex-col rounded-2xl border border-border bg-card/60 p-3 sm:p-4">
@@ -1538,45 +1564,54 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
         )}
       </div>
 
-      {/* Barre inférieure : jauge km réduite + « Valider » à droite (spec client) */}
+      {/* Barre inférieure : jauge km réduite (uniquement au niveau villes —
+          spec client) + « Valider » à droite. */}
       <div className="mt-2 flex shrink-0 items-stretch gap-2">
-        <div className="min-w-0 flex-1 rounded-xl border border-border bg-bg-secondary/70 px-3 py-2">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="radius-km"
-              className="flex items-center gap-1.5 text-xs font-bold text-fg-muted"
-            >
-              <Radar className="h-3.5 w-3.5 text-primary-600" aria-hidden />
-              {t('map_radius')}
-            </label>
-            <span className="rounded-full bg-primary-600 px-2 py-0.5 text-[11px] font-black tabular-nums text-white">
-              {radiusKm} km
-            </span>
+        {showRadiusBar ? (
+          <div className="geo-pop min-w-0 flex-1 rounded-xl border border-border bg-bg-secondary/70 px-3 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="radius-km"
+                className="flex items-center gap-1.5 text-xs font-bold text-fg-muted"
+              >
+                <Radar className="h-3.5 w-3.5 text-primary-600" aria-hidden />
+                {t('map_radius')}
+              </label>
+              <span className="rounded-full bg-primary-600 px-2 py-0.5 text-[11px] font-black tabular-nums text-white">
+                {radiusKm} km
+              </span>
+            </div>
+            <input
+              id="radius-km"
+              type="range"
+              min={MIN_RADIUS_KM}
+              max={MAX_RADIUS_KM}
+              step={1}
+              value={radiusKm}
+              onChange={(e) => setRadiusKm(Number(e.target.value))}
+              className="radius-range mt-1.5 w-full cursor-pointer"
+              aria-label={t('map_radius')}
+              aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
+            />
+            <div className="mt-0.5 flex justify-between text-[10px] font-semibold tabular-nums text-fg-muted">
+              <span>{MIN_RADIUS_KM} km</span>
+              <span>50</span>
+              <span>100</span>
+              <span>{MAX_RADIUS_KM} km</span>
+            </div>
+            <p className="mt-0.5 hidden text-center text-[10px] leading-snug text-fg-muted sm:block">
+              {filter?.type === 'region' || filter?.type === 'dept'
+                ? t('map_radius_zone_hint')
+                : t('map_radius_hint')}
+            </p>
           </div>
-          <input
-            id="radius-km"
-            type="range"
-            min={MIN_RADIUS_KM}
-            max={MAX_RADIUS_KM}
-            step={1}
-            value={radiusKm}
-            onChange={(e) => setRadiusKm(Number(e.target.value))}
-            className="radius-range mt-1.5 w-full cursor-pointer"
-            aria-label={t('map_radius')}
-            aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
-          />
-          <div className="mt-0.5 flex justify-between text-[10px] font-semibold tabular-nums text-fg-muted">
-            <span>{MIN_RADIUS_KM} km</span>
-            <span>50</span>
-            <span>100</span>
-            <span>{MAX_RADIUS_KM} km</span>
+        ) : (
+          <div className="min-w-0 flex-1 rounded-xl border border-border bg-bg-secondary/70 px-3 py-2">
+            <p className="flex h-full items-center justify-center text-center text-[11px] font-semibold leading-snug text-fg-muted">
+              {t('map_radius_dept_hint')}
+            </p>
           </div>
-          <p className="mt-0.5 hidden text-center text-[10px] leading-snug text-fg-muted sm:block">
-            {filter?.type === 'region' || filter?.type === 'dept'
-              ? t('map_radius_zone_hint')
-              : t('map_radius_hint')}
-          </p>
-        </div>
+        )}
         {!loading && !error && (
           <Button
             size="sm"

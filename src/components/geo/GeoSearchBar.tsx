@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Check, Search, X } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
 import { FRENCH_CITIES } from '@/lib/frenchCities'
 import { FRENCH_DEPTS, FRENCH_REGIONS, type FrenchZone } from '@/lib/franceZones'
@@ -13,6 +13,24 @@ type Suggestion =
   | { kind: 'dept'; label: string; kindLabel: string; zone: FrenchZone }
   | { kind: 'city'; label: string; kindLabel: string; name: string; lat: number; lon: number }
 
+interface DeptPick {
+  code: string
+  name: string
+}
+
+interface CityPick {
+  name: string
+  lat: number
+  lon: number
+}
+
+/** Commune renvoyée par l'API officielle geo.api.gouv.fr. */
+interface GeoCommune {
+  nom?: string
+  centre?: { coordinates?: [number, number] }
+  population?: number
+}
+
 /** Comparaison insensible aux accents et à la casse. */
 function norm(s: string): string {
   return s
@@ -23,17 +41,67 @@ function norm(s: string): string {
 
 /**
  * Recherche de lieu (ville / département / région) + jauge de rayon en km,
- * DIRECTEMENT dans le fil d'actualité : on pose le filtre géographique sans
- * retourner sur la carte. La jauge est le même store que la carte (spec) —
- * les deux bougent ensemble.
+ * DIRECTEMENT dans le fil d'actualité. Entonnoir demandé par le client :
+ * région puis département puis ville — la jauge km et « Valider »
+ * n'apparaissent qu'après le choix du département, et le rayon autour d'une
+ * ville compte aussi les villes hors département (recherche par distance).
+ * Toutes les communes de France sont proposées via l'API officielle
+ * geo.api.gouv.fr (repli : la liste locale hors ligne).
  */
 export function GeoSearchBar({ className }: { className?: string }) {
   const { t } = useLang()
-  const { radiusKm, setFilter, setRadiusKm } = useLocationFilter()
+  const { filter, radiusKm, setFilter, setRadiusKm } = useLocationFilter()
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
+  const [deptPick, setDeptPick] = useState<DeptPick | null>(null)
+  const [cityPick, setCityPick] = useState<CityPick | null>(null)
+  const [remote, setRemote] = useState<GeoCommune[]>([])
+  const [flash, setFlash] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
+
+  // L'entonnoir suit le filtre partagé (la carte peut aussi le modifier) :
+  // rien ne « disparaît » — chaque choix reste affiché sous forme de puce.
+  useEffect(() => {
+    if (filter && filter.type === 'city') {
+      // Ville validée (ici ou sur la carte) : le département choisi reste
+      // affiché — on ajoute seulement la puce ville.
+      setCityPick({ name: filter.name, lat: filter.lat, lon: filter.lon })
+      return
+    }
+    if (!filter || filter.type === 'region') {
+      setDeptPick(null)
+      setCityPick(null)
+      return
+    }
+    // Département : la sélection reste visible (puce + jauge + Valider).
+    setCityPick(null)
+    const code = FRENCH_DEPTS.find((d) => d.name === filter.name)?.code ?? ''
+    setDeptPick({ code, name: filter.name })
+  }, [filter])
+
+  // Communes de France (débattage 250 ms, annulable) — toutes les villes,
+  // même celles qui ne sont pas dans la liste locale.
+  useEffect(() => {
+    const n = q.trim()
+    if (n.length < 2) {
+      setRemote([])
+      return
+    }
+    const ctrl = new AbortController()
+    const timer = window.setTimeout(() => {
+      const dept = deptPick?.code ? `&codeDepartement=${encodeURIComponent(deptPick.code)}` : ''
+      const url = `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(n)}&fields=nom,centre,population&format=json${dept}`
+      fetch(url, { signal: ctrl.signal })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((data: unknown) => setRemote(Array.isArray(data) ? (data as GeoCommune[]) : []))
+        .catch(() => undefined /* requête annulée ou hors ligne : repli local */)
+    }, 250)
+    return () => {
+      ctrl.abort()
+      window.clearTimeout(timer)
+    }
+  }, [q, deptPick])
 
   const suggestions = useMemo<Suggestion[]>(() => {
     const n = norm(q.trim())
@@ -54,20 +122,41 @@ export function GeoSearchBar({ className }: { className?: string }) {
         })
       }
     }
+    // Villes : API officielle (toutes les communes) + liste locale (hors ligne).
+    const seen = new Set<string>()
+    const cities: { name: string; lat: number; lon: number; pop: number }[] = []
+    for (const c of remote) {
+      const nom = c.nom ?? ''
+      const lon = c.centre?.coordinates?.[0]
+      const lat = c.centre?.coordinates?.[1]
+      if (!nom || typeof lat !== 'number' || typeof lon !== 'number') continue
+      const key = norm(nom)
+      if (seen.has(key) || !key.includes(n)) continue
+      seen.add(key)
+      cities.push({ name: nom, lat, lon, pop: c.population ?? 0 })
+    }
     for (const c of FRENCH_CITIES) {
-      if (norm(c.name).includes(n)) {
-        out.push({
-          kind: 'city',
-          label: c.name,
-          kindLabel: `${t('feed_search_city')} · ${c.dept}`,
-          name: c.name,
-          lat: c.lat,
-          lon: c.lon,
-        })
-      }
+      if (!norm(c.name).includes(n)) continue
+      const key = norm(c.name)
+      if (seen.has(key)) continue
+      seen.add(key)
+      cities.push({ name: c.name, lat: c.lat, lon: c.lon, pop: c.pop })
+    }
+    // Les villes les plus peuplées d'abord.
+    cities.sort((a, b) => b.pop - a.pop)
+    for (const c of cities) {
+      if (out.length >= 10) break
+      out.push({
+        kind: 'city',
+        label: c.name,
+        kindLabel: t('feed_search_city'),
+        name: c.name,
+        lat: c.lat,
+        lon: c.lon,
+      })
     }
     return out.slice(0, 10)
-  }, [q, t])
+  }, [q, t, remote])
 
   // Fermeture au clic extérieur.
   useEffect(() => {
@@ -81,14 +170,37 @@ export function GeoSearchBar({ className }: { className?: string }) {
 
   function choose(s: Suggestion) {
     if (s.kind === 'city') {
-      setFilter({ type: 'city', name: s.name, lat: s.lat, lon: s.lon })
+      if (deptPick) {
+        // Ville du département choisi : le filtre reste le département
+        // jusqu'au « Valider » — alors le rayon traverse les frontières
+        // (les villes hors département dans le rayon comptent aussi).
+        setCityPick({ name: s.name, lat: s.lat, lon: s.lon })
+      } else {
+        setFilter({ type: 'city', name: s.name, lat: s.lat, lon: s.lon })
+      }
     } else {
       setFilter({ type: s.kind, name: s.zone.name, bbox: s.zone.bbox })
     }
     setQ('')
     setOpen(false)
     setActive(0)
+    setRemote([])
   }
+
+  function applyValidation() {
+    if (cityPick) {
+      // Le rayon autour de la ville compte les villes hors département
+      // (recherche par distance, spec client).
+      setFilter({ type: 'city', name: cityPick.name, lat: cityPick.lat, lon: cityPick.lon })
+    } else if (deptPick) {
+      const d = FRENCH_DEPTS.find((x) => x.code === deptPick.code)
+      if (d) setFilter({ type: 'dept', name: d.name, bbox: d.bbox })
+    }
+    setFlash(true)
+    window.setTimeout(() => setFlash(false), 900)
+  }
+
+  const showChip = filter?.type === 'region' || !!deptPick || !!cityPick
 
   return (
     <div ref={wrapRef} className={cn('flex flex-wrap items-center gap-2', className)}>
@@ -136,7 +248,7 @@ export function GeoSearchBar({ className }: { className?: string }) {
           <ul
             id="geo-search-list"
             role="listbox"
-            className="absolute left-0 right-0 top-full z-[1200] mt-1 max-h-64 overflow-y-auto rounded-lg border border-border bg-card shadow-xl"
+            className="geo-pop absolute left-0 right-0 top-full z-[1200] mt-1 max-h-64 overflow-y-auto rounded-lg border border-border bg-card shadow-xl"
           >
             {suggestions.map((s, i) => (
               <li
@@ -164,23 +276,98 @@ export function GeoSearchBar({ className }: { className?: string }) {
         )}
       </div>
 
-      {/* Jauge de rayon — même store (et même jauge) que la carte */}
-      <div className="flex shrink-0 items-center gap-2 rounded-lg border border-border bg-bg-secondary/70 px-2.5 py-1.5">
-        <span className="whitespace-nowrap text-[11px] font-black tabular-nums text-primary-600">
-          {radiusKm} km
-        </span>
-        <input
-          type="range"
-          min={MIN_RADIUS_KM}
-          max={MAX_RADIUS_KM}
-          step={1}
-          value={radiusKm}
-          onChange={(e) => setRadiusKm(Number(e.target.value))}
-          className="radius-range w-24 cursor-pointer sm:w-36"
-          aria-label={t('map_radius')}
-          aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
-        />
-      </div>
+      {/* Puces du choix en cours : la région / le département / la ville
+          choisis restent visibles (rien ne disparaît). */}
+      {showChip && (
+        <div className="geo-pop flex w-full flex-wrap items-center gap-1.5">
+          {filter?.type === 'region' && (
+            <button
+              type="button"
+              onClick={() => setFilter(null)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary-500/40 bg-primary-50 px-2.5 py-1 text-xs font-bold text-primary-700 transition-colors hover:bg-primary-100 dark:bg-primary-500/10 dark:text-primary-300 dark:hover:bg-primary-500/20"
+              aria-label={`${t('feed_search_region')} : ${filter.name} — retirer`}
+            >
+              <span className="max-w-[180px] truncate">{filter.name}</span>
+              <span className="text-[9px] font-black uppercase tracking-wide opacity-60">
+                {t('feed_search_region')}
+              </span>
+              <X className="h-3 w-3 opacity-70" aria-hidden />
+            </button>
+          )}
+          {deptPick && (
+            <button
+              type="button"
+              onClick={() => setFilter(null)}
+              className="geo-pop inline-flex items-center gap-1.5 rounded-full border border-primary-500/40 bg-primary-50 px-2.5 py-1 text-xs font-bold text-primary-700 transition-colors hover:bg-primary-100 dark:bg-primary-500/10 dark:text-primary-300 dark:hover:bg-primary-500/20"
+              aria-label={`${t('feed_search_dept')} : ${deptPick.name} — retirer`}
+            >
+              <span className="max-w-[180px] truncate">{deptPick.name}</span>
+              <span className="text-[9px] font-black uppercase tracking-wide opacity-60">
+                {t('feed_search_dept')}
+              </span>
+              <X className="h-3 w-3 opacity-70" aria-hidden />
+            </button>
+          )}
+          {cityPick && (
+            <button
+              type="button"
+              onClick={() => {
+                if (deptPick) {
+                  const d = FRENCH_DEPTS.find((x) => x.code === deptPick.code)
+                  if (d) setFilter({ type: 'dept', name: d.name, bbox: d.bbox })
+                } else {
+                  setFilter(null)
+                }
+              }}
+              className="geo-pop inline-flex items-center gap-1.5 rounded-full border border-primary-600 bg-primary-600 px-2.5 py-1 text-xs font-bold text-white transition-colors hover:bg-primary-700"
+              aria-label={`${t('feed_search_city')} : ${cityPick.name} — retirer`}
+            >
+              <span className="max-w-[180px] truncate">{cityPick.name}</span>
+              <span className="text-[9px] font-black uppercase tracking-wide opacity-80">
+                {t('feed_search_city')}
+              </span>
+              <X className="h-3 w-3 opacity-90" aria-hidden />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Jauge de rayon + « Valider » : UNIQUEMENT après le choix du
+          département (spec client). Le rayon suit le même store que la carte. */}
+      {deptPick && (
+        <div className="geo-pop flex w-full flex-wrap items-center gap-2">
+          <div className="flex min-w-[200px] flex-1 items-center gap-2 rounded-lg border border-border bg-bg-secondary/70 px-2.5 py-1.5">
+            <span className="whitespace-nowrap text-[11px] font-black tabular-nums text-primary-600">
+              {radiusKm} km
+            </span>
+            <input
+              type="range"
+              min={MIN_RADIUS_KM}
+              max={MAX_RADIUS_KM}
+              step={1}
+              value={radiusKm}
+              onChange={(e) => setRadiusKm(Number(e.target.value))}
+              className="radius-range w-24 cursor-pointer sm:w-36"
+              aria-label={t('map_radius')}
+              aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
+            />
+            <span className="min-w-0 flex-1 truncate text-[10px] leading-snug text-fg-muted">
+              {cityPick ? t('map_radius_hint') : t('map_radius_zone_hint')}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={applyValidation}
+            className={cn(
+              'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold text-white shadow-lg transition-colors transition-transform duration-150',
+              flash ? 'scale-105 bg-success-600' : 'bg-primary-600 hover:bg-primary-700',
+            )}
+          >
+            <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
+            {flash ? t('map_validated_btn') : t('map_validate')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

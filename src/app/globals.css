@@ -688,6 +688,37 @@ nav * {
   transition: none;
 }
 
+/* Fluidité : les contours (région / département / ville) se teintent en
+   douceur au survol et au clic au lieu de changer instantanément. */
+.leaflet-interactive {
+  transition:
+    fill 180ms ease,
+    fill-opacity 180ms ease,
+    stroke 180ms ease,
+    stroke-width 180ms ease,
+    opacity 180ms ease;
+}
+
+/* Apparition douce des puces et jauges de l'entonnoir géographique. */
+@keyframes geo-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.geo-pop {
+  animation: geo-pop 180ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .geo-pop {
+    animation: none;
+  }
+}
+
 /* Jauge de rayon : piste fine, curseur confortable (cible ≥ 44 px au doigt) */
 .radius-range {
   -webkit-appearance: none;
@@ -1054,6 +1085,8 @@ nav * {
   left: 50%;
   bottom: -1.875rem;
   z-index: -1;
+  /* Fluidité : l'aura est animée en transform/opacity sur le GPU. */
+  will-change: transform, opacity;
   width: 6.75rem;
   height: 6.75rem;
   border-radius: 9999px;
