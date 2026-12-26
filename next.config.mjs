@@ -5,8 +5,12 @@ const withPWA = withPWAInit({
   // Le Service Worker n'est actif qu'en production (évite le cache en dev)
   disable: process.env.NODE_ENV === 'development',
   register: true,
-  cacheOnFrontEndNav: true,
-  aggressiveFrontEndNavCaching: true,
+  // NE PLUS garder les pages en cache entre les navigations (spec client :
+  // chaque déploiement doit être visible immédiatement, sans rechargement
+  // forcé). Les librairies statiques (JS/CSS/images, hachées) restent
+  // précachées par Workbox — elles changent de nom à chaque build.
+  cacheOnFrontEndNav: false,
+  aggressiveFrontEndNavCaching: false,
   reloadOnOnline: true,
   fallbacks: {
     document: '/offline',
@@ -32,6 +36,20 @@ const withPWA = withPWAInit({
         handler: 'NetworkOnly',
         method: 'GET',
         options: { cacheName: 'apis' },
+      },
+      {
+        /**
+         * PAGES : réseau d'abord (réponse fraîche à chaque visite en ligne),
+         * cache en secours uniquement hors ligne (timeout 3 s). Remplace la
+         * stratégie agressive qui resservait les vieilles pages au téléphone.
+         */
+        urlPattern: ({ request }) => request.mode === 'navigate',
+        handler: 'NetworkFirst',
+        options: {
+          cacheName: 'pages',
+          networkTimeoutSeconds: 3,
+          expiration: { maxEntries: 32, maxAgeSeconds: 24 * 60 * 60 },
+        },
       },
     ],
   },
