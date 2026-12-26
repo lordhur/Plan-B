@@ -582,22 +582,75 @@ function areaFrame(layer: L.Layer): AreaFrame | null {
 
 /** Nom de région / de département — toujours horizontal (jamais cliquable). */
 function areaLabelIcon(
-  name: string,
+  lines: string[],
   kind: 'region' | 'dept',
   fontSize: number,
   maxWidth: number,
   dx = 0,
   dy = 0,
 ): L.DivIcon {
-  const safe = String(name).replace(/</g, '&lt;')
+  const safe = lines.map((l) => String(l).replace(/</g, '&lt;'))
   return L.divIcon({
     className: 'area-label',
     html:
       `<span class="area-name ${kind}" style="font-size:${fontSize}px;max-width:${maxWidth}px;` +
-      `transform:translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))">${safe}</span>`,
+      `transform:translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))">` +
+      safe.map((l) => `<span style="display:block">${l}</span>`).join('') +
+      `</span>`,
     iconSize: undefined,
     iconAnchor: [0, 0],
   })
+}
+
+/**
+ * Empaillage du nom en lignes ENTIÈRES (spec client) : on ne coupe jamais un
+ * mot — chaque mot qui dépasse la largeur est remis entier à la ligne. Les
+ * tirets sont des points de coupure naturels (le tiret reste en fin de ligne).
+ */
+function wrapLabelWords(name: string, fontSize: number, maxWidth: number): string[] {
+  const limit = Math.max(8, Math.floor(maxWidth / (fontSize * 0.6)))
+  const words: string[] = []
+  for (const part of name.split(/\s+/)) {
+    if (part.includes('-')) {
+      const segs = part.split('-')
+      for (let i = 0; i < segs.length; i++) {
+        const seg = segs[i] ?? ''
+        if (!seg) continue
+        words.push(i < segs.length - 1 ? `${seg}-` : seg)
+      }
+    } else if (part) {
+      words.push(part)
+    }
+  }
+  const lines: string[] = []
+  let cur = ''
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w
+    if (next.length <= limit || !cur) cur = next
+    else {
+      lines.push(cur)
+      cur = w
+    }
+  }
+  if (cur) lines.push(cur)
+  return lines
+}
+
+/** Taille en pixels d'une zone au zoom courant (le nom s'adapte à SA zone). */
+function areaPixelSize(map: L.Map, frame: AreaFrame): { wPx: number; hPx: number } {
+  try {
+    const xs = frame.ring.map((p) => p.x)
+    const ys = frame.ring.map((p) => p.y)
+    const c0 = map.latLngToContainerPoint(
+      frame.toLatLng({ x: Math.min(...xs), y: Math.min(...ys) }),
+    )
+    const c1 = map.latLngToContainerPoint(
+      frame.toLatLng({ x: Math.max(...xs), y: Math.max(...ys) }),
+    )
+    return { wPx: Math.max(30, Math.abs(c1.x - c0.x)), hPx: Math.max(26, Math.abs(c1.y - c0.y)) }
+  } catch {
+    return { wPx: 90, hPx: 60 } /* zoom transitoire : valeurs par défaut */
+  }
 }
 
 /** Surface approximative d'une zone (les grandes zones gardent leur nom au centre). */
@@ -703,16 +756,46 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
   group.clearLayers()
   const place: LabelPlacer = createLabelPlacer(map)
   for (const { frame, name, kind } of items) {
-    const maxWidth = kind === 'region' ? 96 : 84
-    // On réduit la police avant d'abandonner : un maximum de noms reste affiché.
-    // Régions : police un peu plus petite (spec client) pour une lecture homogène.
-    const sizes = kind === 'region' ? [10, 9, 8] : [10.5, 9.5, 8.5]
+    if (kind === 'region') {
+      // RÉGIONS (spec client) : nom CENTRÉ au cœur de SA région (jamais
+      // déplacé), police proportionnée à la taille de la zone, mots entiers
+      // remis à la ligne (jamais coupés). Petite (Île-de-France) = police
+      // plus discrète mais toujours centrée.
+      const { wPx, hPx } = areaPixelSize(map, frame)
+      let fontSize = Math.max(9, Math.min(13, Math.min(wPx, hPx) * 0.14))
+      const maxWidth = Math.max(56, Math.min(150, wPx * 0.92))
+      let lines = wrapLabelWords(name, fontSize, maxWidth)
+      let height = lines.length * fontSize * 1.22
+      while (height > hPx * 0.82 && fontSize > 8.5) {
+        fontSize -= 0.5
+        lines = wrapLabelWords(name, fontSize, maxWidth)
+        height = lines.length * fontSize * 1.22
+      }
+      L.marker(frame.toLatLng(frame.pole), {
+        icon: areaLabelIcon(lines, kind, fontSize, maxWidth, 0, 0),
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: -200,
+      }).addTo(group)
+      continue
+    }
+    // DÉPARTEMENTS : le placeur garde les noms dans leurs zones et limite
+    // les chevauchements (vue région densément remplie).
+    const maxWidth = 84
+    const sizes = [10.5, 9.5, 8.5]
     let ok = false
     for (const fontSize of sizes) {
       const pos = place(frame, name, fontSize, maxWidth)
       if (!pos) continue
       L.marker(frame.toLatLng(frame.pole), {
-        icon: areaLabelIcon(name, kind, fontSize, maxWidth, pos.dx, pos.dy),
+        icon: areaLabelIcon(
+          wrapLabelWords(name, fontSize, maxWidth),
+          kind,
+          fontSize,
+          maxWidth,
+          pos.dx,
+          pos.dy,
+        ),
         interactive: false,
         keyboard: false,
         zIndexOffset: -200,
@@ -725,7 +808,14 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
     if (!ok) {
       const fontSize = sizes[sizes.length - 1]!
       L.marker(frame.toLatLng(frame.pole), {
-        icon: areaLabelIcon(name, kind, fontSize, maxWidth, 0, 0),
+        icon: areaLabelIcon(
+          wrapLabelWords(name, fontSize, maxWidth),
+          kind,
+          fontSize,
+          maxWidth,
+          0,
+          0,
+        ),
         interactive: false,
         keyboard: false,
         zIndexOffset: -200,
@@ -833,7 +923,15 @@ function placeLabels(cities: Commune[], map: L.Map, pinned?: Commune | null): Pl
 }
 
 /** Recentre la carte quand le cadre change. */
-function FitBox({ box, nonce }: { box: Box | null; nonce: number }) {
+function FitBox({
+  box,
+  nonce,
+  bottomPad = 0,
+}: {
+  box: Box | null
+  nonce: number
+  bottomPad?: number
+}) {
   const map = useMap()
   const key = box ? `${box.south},${box.west},${box.north},${box.east}` : 'france'
   const prevKey = useRef<string | null>(null)
@@ -850,11 +948,13 @@ function FitBox({ box, nonce }: { box: Box | null; nonce: number }) {
         : L.latLngBounds(FRANCE_BOUNDS as [number, number][])
       // Cadrage EXACT (demande client) : les frontières du niveau courant
       // (France / région / département) restent à 10 px du bord du cadre.
+      // Sur la carte d'un département, une réserve en bas laisse la place à
+      // l'encart kilomètres + Valider (la carte ne se pose pas totalement).
       // La carte est en zoomSnap=0 : le zoom fractionnaire rend la marge
       // exacte au pixel près.
       map.fitBounds(bounds, {
         paddingTopLeft: L.point(10, 10),
-        paddingBottomRight: L.point(10, 10),
+        paddingBottomRight: L.point(10, 10 + bottomPad),
         animate,
         duration: 0.65,
         easeLinearity: 0.22,
@@ -864,7 +964,8 @@ function FitBox({ box, nonce }: { box: Box | null; nonce: number }) {
       /* cadre invalide : on ignore */
     }
     prevKey.current = key
-  }, [box, key, map, nonce])
+    // bottomPad peut changer avec le niveau (encart bas sur les départements).
+  }, [box, key, map, nonce, bottomPad])
   return null
 }
 
@@ -1424,10 +1525,6 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
   const canValidate = level === 'cities' && !!deptSel
   // Département validé (le filtre correspond au département affiché).
   const deptValidated = filter?.type === 'dept' && !!deptSel && filter.name === deptSel.name
-  // Jauge km : uniquement APRÈS validation du département, ou quand une ville
-  // est cliquée (km spécifique) / un filtre ville ou position est actif (spec).
-  const showRadiusBar =
-    (level === 'cities' && (deptValidated || !!citySel)) || filter?.type === 'city'
 
   return (
     <div className="flex h-full min-h-0 flex-col rounded-2xl border border-border bg-card/60 p-3 sm:p-4">
@@ -1496,7 +1593,11 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
             }}
           >
             {/* Carte vierge : aucun fond satellite ni plan de rues (spec) */}
-            <FitBox box={box} nonce={fitNonce} />
+            <FitBox
+              box={box}
+              nonce={fitNonce}
+              bottomPad={level === 'cities' && deptSel ? 112 : 0}
+            />
           </MapContainer>
         )}
         {mapError && (
@@ -1505,7 +1606,8 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
           </div>
         )}
 
-        {/* Retour de sélection : halo doux au point cliqué + légende en bas (spec) */}
+        {/* Retour de sélection : halo doux au point cliqué. SANS bulle
+            (spec client) — elle prenait trop de place au-dessus des villes. */}
         {selection && (
           <div
             key={selection.id}
@@ -1523,22 +1625,6 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
               style={{ left: selection.x, top: selection.y }}
               aria-hidden
             />
-            <span className={cn('map-caption', selection.kind)}>
-              <span className="map-caption-dot" aria-hidden />
-              <span className="map-caption-kind">
-                {selection.kind === 'region'
-                  ? t('map_kind_region')
-                  : selection.kind === 'dept'
-                    ? t('map_kind_dept')
-                    : selection.kind === 'position'
-                      ? t('map_kind_position')
-                      : t('map_kind_city')}
-              </span>
-              <span className="map-caption-sep" aria-hidden>
-                ·
-              </span>
-              <span className="map-caption-name">{selection.label}</span>
-            </span>
           </div>
         )}
 
@@ -1562,73 +1648,49 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
             </span>
           </div>
         )}
-      </div>
 
-      {/* Barre inférieure : jauge km réduite (uniquement au niveau villes —
-          spec client) + « Valider » à droite. */}
-      <div className="mt-2 flex shrink-0 items-stretch gap-2">
-        {showRadiusBar ? (
-          <div className="geo-pop min-w-0 flex-1 rounded-xl border border-border bg-bg-secondary/70 px-3 py-2">
-            <div className="flex items-center justify-between gap-2">
-              <label
-                htmlFor="radius-km"
-                className="flex items-center gap-1.5 text-xs font-bold text-fg-muted"
-              >
-                <Radar className="h-3.5 w-3.5 text-primary-600" aria-hidden />
-                {t('map_radius')}
-              </label>
-              <span className="rounded-full bg-primary-600 px-2 py-0.5 text-[11px] font-black tabular-nums text-white">
+        {/* Encart km + Valider DANS la carte (spec client) : il glisse
+            naturellement (fondu + translation) quand on arrive sur la carte
+            du département — le cadrage garde une réserve en bas pour lui. */}
+        {level === 'cities' && deptSel && !loading && !error && (
+          <div className="geo-pop absolute inset-x-2 bottom-2 z-[1090] rounded-2xl border border-border bg-card/95 p-2.5 shadow-xl backdrop-blur-sm">
+            <div className="flex items-center gap-2">
+              <Radar className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden />
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-primary-600 px-2 py-0.5 text-[11px] font-black tabular-nums text-white">
                 {radiusKm} km
               </span>
+              <input
+                type="range"
+                min={MIN_RADIUS_KM}
+                max={MAX_RADIUS_KM}
+                step={1}
+                value={radiusKm}
+                onChange={(e) => setRadiusKm(Number(e.target.value))}
+                className="radius-range min-w-0 flex-1 cursor-pointer"
+                aria-label={t('map_radius')}
+                aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
+              />
+              <Button
+                size="sm"
+                disabled={!canValidate}
+                onClick={validate}
+                className={cn(
+                  'h-auto shrink-0 px-4 shadow-lg transition-transform',
+                  celebrate &&
+                    'scale-105 bg-success-600 from-success-600 via-success-600 to-success-600 shadow-glow',
+                )}
+              >
+                <Check
+                  className={cn('h-3.5 w-3.5', celebrate && 'animate-[validate-pop_.5s_ease-out]')}
+                  aria-hidden
+                />
+                {celebrate ? t('map_validated_btn') : t('map_validate')}
+              </Button>
             </div>
-            <input
-              id="radius-km"
-              type="range"
-              min={MIN_RADIUS_KM}
-              max={MAX_RADIUS_KM}
-              step={1}
-              value={radiusKm}
-              onChange={(e) => setRadiusKm(Number(e.target.value))}
-              className="radius-range mt-1.5 w-full cursor-pointer"
-              aria-label={t('map_radius')}
-              aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
-            />
-            <div className="mt-0.5 flex justify-between text-[10px] font-semibold tabular-nums text-fg-muted">
-              <span>{MIN_RADIUS_KM} km</span>
-              <span>50</span>
-              <span>100</span>
-              <span>{MAX_RADIUS_KM} km</span>
-            </div>
-            <p className="mt-0.5 hidden text-center text-[10px] leading-snug text-fg-muted sm:block">
-              {filter?.type === 'region' || filter?.type === 'dept'
-                ? t('map_radius_zone_hint')
-                : t('map_radius_hint')}
+            <p className="mt-1 hidden text-center text-[10px] leading-snug text-fg-muted sm:line-clamp-2 sm:block">
+              {citySel ? t('map_radius_hint') : t('map_dept_actions_hint')}
             </p>
           </div>
-        ) : (
-          <div className="min-w-0 flex-1 rounded-xl border border-border bg-bg-secondary/70 px-3 py-2">
-            <p className="flex h-full items-center justify-center text-center text-[11px] font-semibold leading-snug text-fg-muted">
-              {t('map_radius_dept_hint')}
-            </p>
-          </div>
-        )}
-        {!loading && !error && (
-          <Button
-            size="sm"
-            disabled={!canValidate}
-            onClick={validate}
-            className={cn(
-              'h-auto shrink-0 self-stretch px-4 shadow-lg transition-transform',
-              celebrate &&
-                'scale-105 bg-success-600 from-success-600 via-success-600 to-success-600 shadow-glow',
-            )}
-          >
-            <Check
-              className={cn('h-3.5 w-3.5', celebrate && 'animate-[validate-pop_.5s_ease-out]')}
-              aria-hidden
-            />
-            {celebrate ? t('map_validated_btn') : t('map_validate')}
-          </Button>
         )}
       </div>
 
