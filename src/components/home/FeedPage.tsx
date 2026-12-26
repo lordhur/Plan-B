@@ -71,7 +71,7 @@ export function FeedPage() {
     { enabled: !zoneBox },
   )
 
-  // Fiche de présentation rotative (7 s, départ aléatoire) — priorité aux
+  // Fiche de présentation rotative (10 s, départ aléatoire) — priorité aux
   // fiches de la zone validée (région / département / rayon autour de la ville).
   const introCards = trpc.introCards.list.useQuery({
     geo: zoneBox
@@ -84,7 +84,7 @@ export function FeedPage() {
   const [introIndex, setIntroIndex] = useState(() => Math.floor(Math.random() * 100))
   useEffect(() => {
     if (introList.length < 2) return
-    const t = setInterval(() => setIntroIndex((i) => i + 1), 7000)
+    const t = setInterval(() => setIntroIndex((i) => i + 1), 10000)
     return () => clearInterval(t)
   }, [introList.length])
   // Navigation manuelle ‹ › (spec client) — la rotation de 7 s continue ensuite.
@@ -182,41 +182,41 @@ export function FeedPage() {
         />
       </section>
 
-      {/* Fiche de présentation rotative — rotation 7 s + boutons ‹ ›
-          de chaque côté (spec client) pour voir la précédente ou la suivante. */}
+      {/* Fiche de présentation rotative — rotation 10 s ; boutons ‹ › posés
+          À CÔTÉ DU TITRE (spec client : ne cacher aucun texte de la fiche). */}
       {introCard && (
         <section aria-labelledby="feed-intro">
-          <h2 id="feed-intro" className="mb-3 flex items-center gap-2 text-lg font-bold">
-            <Sparkles className="h-5 w-5 text-secondary-500" aria-hidden />
-            {t('feed_intro')}
-          </h2>
-          <div className="relative">
+          <div className="mb-2.5 flex items-center gap-2">
+            <h2 id="feed-intro" className="flex items-center gap-2 text-lg font-bold">
+              <Sparkles className="h-5 w-5 text-secondary-500" aria-hidden />
+              {t('feed_intro')}
+            </h2>
             {introList.length > 1 && (
-              <button
-                type="button"
-                onClick={introPrev}
-                aria-label={t('feed_intro_prev')}
-                className="absolute left-1.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-bg/90 text-fg shadow-md backdrop-blur transition-colors hover:bg-bg-secondary active:scale-90"
-              >
-                <ChevronLeft className="h-5 w-5" aria-hidden />
-              </button>
+              <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={introPrev}
+                  aria-label={t('feed_intro_prev')}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-fg shadow-sm transition-colors hover:bg-bg-secondary active:scale-90"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={introNext}
+                  aria-label={t('feed_intro_next')}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-fg shadow-sm transition-colors hover:bg-bg-secondary active:scale-90"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden />
+                </button>
+              </div>
             )}
-            <div
-              key={introCard.id}
-              className="duration-500 animate-in fade-in slide-in-from-bottom-1"
-            >
-              <IntroCardView card={introCard as IntroCardItem} />
-            </div>
-            {introList.length > 1 && (
-              <button
-                type="button"
-                onClick={introNext}
-                aria-label={t('feed_intro_next')}
-                className="absolute right-1.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-bg/90 text-fg shadow-md backdrop-blur transition-colors hover:bg-bg-secondary active:scale-90"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden />
-              </button>
-            )}
+          </div>
+          <div
+            key={introCard.id}
+            className="duration-500 animate-in fade-in slide-in-from-bottom-1"
+          >
+            <IntroCardView card={introCard as IntroCardItem} />
           </div>
         </section>
       )}

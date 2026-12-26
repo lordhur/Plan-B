@@ -30,7 +30,19 @@ export function MobileTabBar() {
     // `html.is-native` dégage la barre système Android sous la barre d'onglets.
     const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
       .Capacitor
-    if (cap?.isNativePlatform?.()) document.documentElement.classList.add('is-native')
+    if (cap?.isNativePlatform?.()) {
+      document.documentElement.classList.add('is-native')
+      // Barre du HAUT : status bar Android SOLIDE (hors WebView) — sa hauteur
+      // s'adapte à l'appareil photo de chaque téléphone et le contenu de
+      // l'application démarre toujours en dessous, jamais sous la caméra.
+      import('@capacitor/status-bar')
+        .then(({ StatusBar, Style }) => {
+          void StatusBar.setOverlaysWebView({ overlay: false })
+          void StatusBar.setBackgroundColor({ color: '#ffffff' })
+          void StatusBar.setStyle({ style: Style.Dark })
+        })
+        .catch(() => {})
+    }
 
     const el = ref.current
     if (!el) return
