@@ -1379,3 +1379,36 @@ html.is-native .app-topbar-safe {
 html.is-native .mobile-tabbar > div {
   padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
 }
+
+/* ============================================================
+   Glissé latéral entre les pages (spec client) : l'onglet voulu
+   à droite → la page entre par la droite (et inversement).
+   ============================================================ */
+@keyframes page-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes page-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.page-in-right {
+  animation: page-in-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.page-in-left {
+  animation: page-in-left 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in-right,
+  .page-in-left {
+    animation: none;
+  }
+}

@@ -691,7 +691,14 @@ type LabelRect = { x: number; y: number; w: number; h: number }
 function createLabelPlacer(map: L.Map) {
   const placed: LabelRect[] = []
   const gap = 5
-  return (frame: AreaFrame, lines: string[], fontSize: number, maxWidth: number) => {
+  return (
+    frame: AreaFrame,
+    lines: string[],
+    fontSize: number,
+    maxWidth: number,
+    /** 'box' : le nom ENTIer doit tenir dans sa zone ; 'center' : centre seul. */
+    mode: 'box' | 'center' = 'center',
+  ) => {
     const anchor = frame.toLatLng(frame.pole)
     const p = map.latLngToContainerPoint(anchor)
     // Largeur réaliste (0.64 px/char) : les boîtes correspondent au texte
@@ -703,10 +710,35 @@ function createLabelPlacer(map: L.Map) {
     const bw = w
     const bh = h
 
+    // Contrôles de présence DANS la zone propre du nom.
+    const centerInside = (cx: number, cy: number) => {
+      const ll = map.containerPointToLatLng([cx, cy])
+      const local = frame.toXY(ll.lat, ll.lng)
+      return polygonDist(local.x, local.y, frame.ring) > 0
+    }
+    // (spec client, marques rouges) le nom ENTIer — les 4 coins de sa boîte —
+    // doit rester dans SA zone : jamais à cheval sur une frontière voisine.
+    const boxInside = (cx: number, cy: number) => {
+      const hw = bw / 2
+      const hh = bh / 2
+      const corners: [number, number][] = [
+        [cx - hw, cy - hh],
+        [cx + hw, cy - hh],
+        [cx - hw, cy + hh],
+        [cx + hw, cy + hh],
+      ]
+      for (const [x, y] of corners) {
+        const ll = map.containerPointToLatLng([x, y])
+        const local = frame.toXY(ll.lat, ll.lng)
+        if (polygonDist(local.x, local.y, frame.ring) <= 0) return false
+      }
+      return true
+    }
+
     // Décalages FINS d'abord (spec client : « de quelques pixels ») : le nom
     // reste au plus près du centre de SA zone, en s'écartant juste assez.
-    const xs = [0, -w * 0.22, w * 0.22, -w * 0.45, w * 0.45, -w * 0.7, w * 0.7]
-    const ys = [0, -h * 0.4, h * 0.4, -h * 0.8, h * 0.8, -h * 1.3, h * 1.3]
+    const xs = [0, -w * 0.22, w * 0.22, -w * 0.45, w * 0.45, -w * 0.7, w * 0.7, -w * 0.95, w * 0.95]
+    const ys = [0, -h * 0.4, h * 0.4, -h * 0.8, h * 0.8, -h * 1.3, h * 1.3, -h * 1.8, h * 1.8]
     const offsets: [number, number][] = []
     for (const dy of ys) {
       for (const dx of xs) {
@@ -727,10 +759,11 @@ function createLabelPlacer(map: L.Map) {
 
     let best: { dx: number; dy: number; overlap: number } | null = null
     for (const [dx, dy] of unique) {
-      // Le nom doit rester à l'intérieur de sa propre zone (aligné sur son emplacement).
-      const ll = map.containerPointToLatLng([p.x + dx, p.y + dy])
-      const local = frame.toXY(ll.lat, ll.lng)
-      if (polygonDist(local.x, local.y, frame.ring) <= 0) continue
+      // Le nom doit rester dans SA zone : entièrement en mode 'box'
+      // (marques rouges), centre seul en repli (zones minuscules).
+      const cx = p.x + dx
+      const cy = p.y + dy
+      if (mode === 'box' ? !boxInside(cx, cy) : !centerInside(cx, cy)) continue
       const r: LabelRect = { x: p.x + dx - bw / 2, y: p.y + dy - bh / 2, w: bw, h: bh }
       let overlap = 0
       for (const o of placed) {
@@ -803,7 +836,22 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
         lines = wrapLabelWords(name, fontSize, maxWidth)
         height = lines.length * fontSize * 1.22
       }
-      const pos = place(frame, lines, fontSize, maxWidth)
+      // (spec client, marques rouges) le nom entier doit tenir DANS sa région :
+      // on réduit la police au besoin, sinon repli au centre seul (petites zones).
+      let pos = place(frame, lines, fontSize, maxWidth, 'box')
+      if (!pos) {
+        for (const fs of [fontSize - 0.5, fontSize - 1, fontSize - 1.5, fontSize - 2]) {
+          if (fs < 8) break
+          const ls = wrapLabelWords(name, fs, maxWidth)
+          pos = place(frame, ls, fs, maxWidth, 'box')
+          if (pos) {
+            fontSize = fs
+            lines = ls
+            break
+          }
+        }
+      }
+      if (!pos) pos = place(frame, lines, fontSize, maxWidth, 'center')
       L.marker(frame.toLatLng(frame.pole), {
         icon: areaLabelIcon(lines, kind, fontSize, maxWidth, pos?.dx ?? 0, pos?.dy ?? 0),
         interactive: false,
@@ -812,13 +860,13 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
       }).addTo(group)
       continue
     }
-    // DÉPARTEMENTS : le placeur garde les noms dans leurs zones et limite
-    // les chevauchements (vue région densément remplie).
+    // DÉPARTEMENTS : le placeur garde les noms ENTIERS dans leurs zones
+    // (marques rouges) et limite les chevauchements (vue région dense).
     const maxWidth = 84
     const sizes = [10.5, 9.5, 8.5]
     let ok = false
     for (const fontSize of sizes) {
-      const pos = place(frame, wrapLabelWords(name, fontSize, maxWidth), fontSize, maxWidth)
+      const pos = place(frame, wrapLabelWords(name, fontSize, maxWidth), fontSize, maxWidth, 'box')
       if (!pos) continue
       L.marker(frame.toLatLng(frame.pole), {
         icon: areaLabelIcon(
@@ -835,6 +883,34 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
       }).addTo(group)
       ok = true
       break
+    }
+    // Repli : centre seul dans la zone (départements très petits).
+    if (!ok) {
+      for (const fontSize of sizes) {
+        const pos = place(
+          frame,
+          wrapLabelWords(name, fontSize, maxWidth),
+          fontSize,
+          maxWidth,
+          'center',
+        )
+        if (!pos) continue
+        L.marker(frame.toLatLng(frame.pole), {
+          icon: areaLabelIcon(
+            wrapLabelWords(name, fontSize, maxWidth),
+            kind,
+            fontSize,
+            maxWidth,
+            pos.dx,
+            pos.dy,
+          ),
+          interactive: false,
+          keyboard: false,
+          zIndexOffset: -200,
+        }).addTo(group)
+        ok = true
+        break
+      }
     }
     // Dernier recours : le nom est posé au pôle, même s'il doit légèrement
     // chevaucher — un nom de zone (ex. « Alpes-Maritimes ») n'est jamais omis.
