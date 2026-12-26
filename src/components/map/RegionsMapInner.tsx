@@ -698,9 +698,13 @@ function createLabelPlacer(map: L.Map) {
     maxWidth: number,
     /** 'box' : le nom ENTIer doit tenir dans sa zone ; 'center' : centre seul. */
     mode: 'box' | 'center' = 'center',
+    /** Décalage du point d'ancrage (ajustements fins demandés par région). */
+    anchorShift: { dx: number; dy: number } = { dx: 0, dy: 0 },
   ) => {
     const anchor = frame.toLatLng(frame.pole)
     const p = map.latLngToContainerPoint(anchor)
+    p.x += anchorShift.dx
+    p.y += anchorShift.dy
     // Largeur réaliste (0.64 px/char) : les boîtes correspondent au texte
     // réel (gras, majuscules) — moins de vrais chevauchements.
     const rawW = Math.max(...lines.map((l) => l.length)) * fontSize * 0.64
@@ -795,6 +799,26 @@ function createLabelPlacer(map: L.Map) {
 
 type LabelPlacer = ReturnType<typeof createLabelPlacer>
 
+/**
+ * Ajustements fins demandés par le client (spec du 26/12) : le nom de certaines
+ * régions se place « un peu plus haut/bas/gauche/droite ». Le préfixe suffit
+ * (Bourgogne-…, Auvergne-…). Valeurs en pixels écran.
+ */
+const REGION_NUDGES: [prefix: string, dx: number, dy: number][] = [
+  ['Bretagne', -10, -8], // monte et se décale à gauche
+  ['Normandie', 8, 8], // descend et se décale à droite
+  ['Grand Est', 10, -8], // monte et se décale à droite
+  ['Bourgogne', -8, 0], // se décale à gauche
+  ['Auvergne', 0, 8], // descend
+]
+
+function regionNudge(name: string): { dx: number; dy: number } {
+  for (const [prefix, dx, dy] of REGION_NUDGES) {
+    if (name.startsWith(prefix)) return { dx, dy }
+  }
+  return { dx: 0, dy: 0 }
+}
+
 /** Une zone dont le nom doit être posé (région ou département). */
 type AreaLabelItem = { frame: AreaFrame; name: string; kind: 'region' | 'dept' }
 
@@ -838,12 +862,14 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
       }
       // (spec client, marques rouges) le nom entier doit tenir DANS sa région :
       // on réduit la police au besoin, sinon repli au centre seul (petites zones).
-      let pos = place(frame, lines, fontSize, maxWidth, 'box')
+      // Ajustements fins de position demandés région par région.
+      const nudge = regionNudge(name)
+      let pos = place(frame, lines, fontSize, maxWidth, 'box', nudge)
       if (!pos) {
         for (const fs of [fontSize - 0.5, fontSize - 1, fontSize - 1.5, fontSize - 2]) {
           if (fs < 8) break
           const ls = wrapLabelWords(name, fs, maxWidth)
-          pos = place(frame, ls, fs, maxWidth, 'box')
+          pos = place(frame, ls, fs, maxWidth, 'box', nudge)
           if (pos) {
             fontSize = fs
             lines = ls
@@ -851,7 +877,7 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
           }
         }
       }
-      if (!pos) pos = place(frame, lines, fontSize, maxWidth, 'center')
+      if (!pos) pos = place(frame, lines, fontSize, maxWidth, 'center', nudge)
       L.marker(frame.toLatLng(frame.pole), {
         icon: areaLabelIcon(lines, kind, fontSize, maxWidth, pos?.dx ?? 0, pos?.dy ?? 0),
         interactive: false,
