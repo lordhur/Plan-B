@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Check, Search, X } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
 import { FRENCH_CITIES } from '@/lib/frenchCities'
@@ -95,7 +95,14 @@ function withinEdit(a: string, b: string, max: number): boolean {
  * Toutes les communes de France sont proposées via l'API officielle
  * geo.api.gouv.fr (repli : la liste locale hors ligne).
  */
-export function GeoSearchBar({ className }: { className?: string }) {
+export function GeoSearchBar({
+  className,
+  leading,
+}: {
+  className?: string
+  /** Emplacement affiché à gauche de la jauge km (ex. « Voir la carte »). */
+  leading?: ReactNode
+}) {
   const { t } = useLang()
   const { filter, radiusKm, setFilter, setRadiusKm } = useLocationFilter()
   const [q, setQ] = useState('')
@@ -282,6 +289,37 @@ export function GeoSearchBar({ className }: { className?: string }) {
 
   return (
     <div ref={wrapRef} className={cn('flex flex-wrap items-center gap-2', className)}>
+      {/* Rangée 1 (spec client) : l'emplacement fourni (« Voir la carte »)
+          À CÔTÉ de la jauge km — la jauge monte ici au lieu de flotter sous
+          les puces. Elle n'apparaît qu'après la validation du département
+          (ou quand une ville est choisie pour son km spécifique). */}
+      {(leading || showGauge) && (
+        <div className="flex w-full flex-wrap items-center gap-2">
+          {leading}
+          {showGauge && (
+            <div className="geo-pop flex min-w-[200px] flex-1 items-center gap-2 rounded-lg border border-border bg-bg-secondary/70 px-2.5 py-1.5">
+              <span className="whitespace-nowrap text-[11px] font-black tabular-nums text-primary-600">
+                {radiusKm} km
+              </span>
+              <input
+                type="range"
+                min={MIN_RADIUS_KM}
+                max={MAX_RADIUS_KM}
+                step={1}
+                value={radiusKm}
+                onChange={(e) => setRadiusKm(Number(e.target.value))}
+                className="radius-range min-w-0 flex-1 cursor-pointer"
+                aria-label={t('map_radius')}
+                aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
+              />
+              <span className="hidden min-w-0 shrink truncate text-[10px] leading-snug text-fg-muted sm:inline">
+                {cityPick ? t('map_radius_hint') : t('map_radius_zone_hint')}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Champ de recherche + propositions automatiques */}
       <div className="relative min-w-[200px] flex-1">
         <Search
@@ -415,50 +453,23 @@ export function GeoSearchBar({ className }: { className?: string }) {
               <X className="h-3 w-3 opacity-90" aria-hidden />
             </button>
           )}
-        </div>
-      )}
-
-      {/* Bloc du bas (spec client) : la jauge km n'apparaît qu'APRÈS la
-          validation du département (ou quand une ville est choisie pour son
-          km spécifique). « Valider » confirme le département entier d'abord,
-          puis la ville choisie — le fanion « Validé ! » reste réservé à la
-          ville. Le rayon suit le même store que la carte. */}
-      {showGauge && (
-        <div className="geo-pop flex w-full items-center gap-2 rounded-lg border border-border bg-bg-secondary/70 px-2.5 py-1.5">
-          <span className="whitespace-nowrap text-[11px] font-black tabular-nums text-primary-600">
-            {radiusKm} km
-          </span>
-          <input
-            type="range"
-            min={MIN_RADIUS_KM}
-            max={MAX_RADIUS_KM}
-            step={1}
-            value={radiusKm}
-            onChange={(e) => setRadiusKm(Number(e.target.value))}
-            className="radius-range w-24 cursor-pointer sm:w-36"
-            aria-label={t('map_radius')}
-            aria-valuetext={`${radiusKm} ${t('map_radius_unit')}`}
-          />
-          <span className="min-w-0 flex-1 truncate text-[10px] leading-snug text-fg-muted">
-            {cityPick ? t('map_radius_hint') : t('map_radius_zone_hint')}
-          </span>
-        </div>
-      )}
-      {/* « Valider » toujours visible dès qu'un département est choisi
-          (spec client) : il confirme le département, puis la ville choisie. */}
-      {deptPick && (
-        <div className="geo-pop flex w-full justify-end">
-          <button
-            type="button"
-            onClick={applyValidation}
-            className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold text-white shadow-lg transition-colors transition-transform duration-150',
-              flash ? 'scale-105 bg-success-600' : 'bg-primary-600 hover:bg-primary-700',
-            )}
-          >
-            <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
-            {flash ? t('map_validated_btn') : t('map_validate')}
-          </button>
+          {/* « Valider » à droite des puces (emplacement demandé, spec
+              client) : il confirme le département entier d'abord, puis la
+              ville choisie — le fanion « Validé ! » reste réservé à la
+              ville. */}
+          {deptPick && (!deptValidated || cityPick) && (
+            <button
+              type="button"
+              onClick={applyValidation}
+              className={cn(
+                'geo-pop ml-auto inline-flex shrink-0 items-center gap-1.5 self-stretch rounded-lg px-5 py-2.5 text-sm font-bold text-white shadow-lg transition-colors transition-transform duration-150',
+                flash ? 'scale-105 bg-success-600' : 'bg-primary-600 hover:bg-primary-700',
+              )}
+            >
+              <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
+              {flash ? t('map_validated_btn') : t('map_validate')}
+            </button>
+          )}
         </div>
       )}
     </div>
