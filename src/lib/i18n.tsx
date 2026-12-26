@@ -101,6 +101,8 @@ const dict: Record<Lang, Record<string, string>> = {
       'Ajustez la distance : les plans à moins de ce rayon autour de la ville choisie ou de votre position GPS sont affichés.',
     map_radius_zone_hint:
       'Le rayon s’applique à une ville ou à votre position GPS : cliquez une ville (ou sur GPS) pour en profiter.',
+    map_radius_dept_hint:
+      'Choisissez un département : la jauge de kilomètres et « Valider » s’affichent ensuite.',
     geo_city_ph: 'Ville de recherche…',
     geo_city_aria: 'Ville autour de laquelle chercher',
     geo_clear_city: 'Retirer le filtre de ville',
@@ -406,6 +408,7 @@ const dict: Record<Lang, Record<string, string>> = {
       'Adjust the distance: plans within this radius of the chosen city or your GPS position are shown.',
     map_radius_zone_hint:
       'The radius applies to a city or your GPS position: pick a city (or tap GPS) to use it.',
+    map_radius_dept_hint: 'Pick a department: the kilometre gauge and “Confirm” appear next.',
     map_validated: 'Area confirmed ✓',
     map_validated_desc: 'plans and members for this area are now shown',
     map_hint: 'Then Confirm to show the plans and members of the area.',
