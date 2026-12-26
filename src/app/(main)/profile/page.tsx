@@ -74,7 +74,7 @@ export default function MyProfilePage() {
   const hasStory = Boolean(stories?.some((group) => group.isMe && group.items.length > 0))
 
   return (
-    <div className="mx-auto -mt-6 max-w-2xl pb-6 md:mt-0">
+    <div className="mx-auto -mt-6 max-w-2xl pb-24 md:mt-0 md:pb-6">
       <ProfileHeader
         user={{
           displayName: me.displayName,

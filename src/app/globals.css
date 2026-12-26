@@ -1360,3 +1360,19 @@ html[data-mapview='0'] .mobile-tabbar {
     transform: translateY(0);
   }
 }
+
+/* ============================================================
+   APPLICATION NATIVE (APK) — écran complet, sans marges automatiques
+   - Barre du HAUT : le fond monte derrière l'encoche ; le contenu
+     (logo, boutons) reste sous l'emplacement de la caméra, hauteur
+     utile de la barre inchangée.
+   - Barre du BAS : réserve la barre système Android (gestes) pour
+     que les onglets restent accessibles sur toutes les pages.
+   ============================================================ */
+html.is-native .app-topbar-safe {
+  padding-top: max(env(safe-area-inset-top, 0px), 30px);
+}
+
+html.is-native .mobile-tabbar > div {
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+}

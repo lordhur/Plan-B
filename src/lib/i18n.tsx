@@ -148,6 +148,8 @@ const dict: Record<Lang, Record<string, string>> = {
     presence_seen_days: 'Vu(e) il y a {n} j',
     settings_show_online: 'Afficher mon statut en ligne',
     settings_show_online_hint: 'Les membres voient si vous êtes en ligne et depuis quand.',
+    feed_intro_prev: 'Fiche précédente',
+    feed_intro_next: 'Fiche suivante',
     // Administration
     nav_admin: 'Admin',
     admin_title: 'Administration',
@@ -497,6 +499,8 @@ const dict: Record<Lang, Record<string, string>> = {
     presence_seen_days: 'Seen {n} d ago',
     settings_show_online: 'Show my online status',
     settings_show_online_hint: 'Members can see whether you are online and since when.',
+    feed_intro_prev: 'Previous card',
+    feed_intro_next: 'Next card',
     // Admin dashboard
     nav_admin: 'Admin',
     admin_title: 'Admin dashboard',

@@ -26,6 +26,12 @@ export function MobileTabBar() {
   // juste au-dessus de la barre.
   const ref = React.useRef<HTMLElement | null>(null)
   React.useEffect(() => {
+    // Application native (APK) : la WebView couvre tout l'écran → le CSS
+    // `html.is-native` dégage la barre système Android sous la barre d'onglets.
+    const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } })
+      .Capacitor
+    if (cap?.isNativePlatform?.()) document.documentElement.classList.add('is-native')
+
     const el = ref.current
     if (!el) return
     const publish = () => {
