@@ -698,9 +698,13 @@ function createLabelPlacer(map: L.Map) {
     maxWidth: number,
     /** 'box' : le nom ENTIer doit tenir dans sa zone ; 'center' : centre seul. */
     mode: 'box' | 'center' = 'center',
+    /** Décalage du point d'ancrage (ajustements fins demandés par région). */
+    anchorShift: { dx: number; dy: number } = { dx: 0, dy: 0 },
   ) => {
-    // Centre VISUEL de la zone (centroïde) — le nom est posé là d'abord.
+    // Centre VISUEL de la zone (centroïde) + ajustement fin éventuel.
     const p = map.latLngToContainerPoint(frame.toLatLng(interiorAnchor(frame)))
+    p.x += anchorShift.dx
+    p.y += anchorShift.dy
     // Largeur réaliste (0.64 px/char) : les boîtes correspondent au texte
     // réel (gras, majuscules) — moins de vrais chevauchements.
     const rawW = Math.max(...lines.map((l) => l.length)) * fontSize * 0.64
@@ -795,6 +799,29 @@ function createLabelPlacer(map: L.Map) {
 
 type LabelPlacer = ReturnType<typeof createLabelPlacer>
 
+/**
+ * Ajustements fins demandés par le client (spec du 26/12, valeurs en pixels
+ * écran) : le nom de certaines régions se place « de N pixels » plus haut,
+ * plus bas, à gauche ou à droite. Le préfixe suffit (Bourgogne-…, Auvergne-…,
+ * Centre-Val de Loire).
+ */
+const REGION_NUDGES: [prefix: string, dx: number, dy: number][] = [
+  ['Bretagne', 0, -3], // monte de 3 px
+  ['Normandie', -2, 0], // se décale à gauche de 2 px
+  ['Nouvelle-Aquitaine', 2, -4], // monte de 4 px et se décale à droite de 2 px
+  ['Auvergne', 1, 3], // descend de 3 px et se décale à droite de 1 px
+  ['Hauts-de-France', 1, 0], // se décale à droite de 1 px
+  ['Corse', 0, -1], // monte de 1 px
+  ['Centre-Val de Loire', 1, 1], // se décale à droite de 1 px et descend de 1 px
+]
+
+function regionNudge(name: string): { dx: number; dy: number } {
+  for (const [prefix, dx, dy] of REGION_NUDGES) {
+    if (name.startsWith(prefix)) return { dx, dy }
+  }
+  return { dx: 0, dy: 0 }
+}
+
 /** Centroïde d'un anneau (formule du polygone) — le centre VISUEL de la zone. */
 function polygonCentroid(ring: XY[]): XY {
   let area = 0
@@ -875,14 +902,16 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
         lines = wrapLabelWords(name, fontSize, maxWidth)
         height = lines.length * fontSize * 1.22
       }
-      // (spec client) nom CENTRÉ au cœur de sa région — entier dans la zone
-      // (réduction de police au besoin), repli centre seul (petites zones).
-      let pos = place(frame, lines, fontSize, maxWidth, 'box')
+      // (spec client) nom CENTRÉ au cœur de sa région (centroïde) + ajustement
+      // fin demandé région par région — entier dans la zone (réduction de
+      // police au besoin), repli centre seul (petites zones).
+      const nudge = regionNudge(name)
+      let pos = place(frame, lines, fontSize, maxWidth, 'box', nudge)
       if (!pos) {
         for (const fs of [fontSize - 0.5, fontSize - 1, fontSize - 1.5, fontSize - 2]) {
           if (fs < 8) break
           const ls = wrapLabelWords(name, fs, maxWidth)
-          pos = place(frame, ls, fs, maxWidth, 'box')
+          pos = place(frame, ls, fs, maxWidth, 'box', nudge)
           if (pos) {
             fontSize = fs
             lines = ls
@@ -890,7 +919,7 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
           }
         }
       }
-      if (!pos) pos = place(frame, lines, fontSize, maxWidth, 'center')
+      if (!pos) pos = place(frame, lines, fontSize, maxWidth, 'center', nudge)
       // Le marqueur est posé au CENTRE VISUEL (centroïde) renvoyé par le
       // placeur ; l'icône y centre le nom (+ décalage fin éventuel).
       const anchorPt = pos
