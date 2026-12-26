@@ -684,29 +684,34 @@ type LabelRect = { x: number; y: number; w: number; h: number }
 function createLabelPlacer(map: L.Map) {
   const placed: LabelRect[] = []
   const gap = 5
-  return (frame: AreaFrame, text: string, fontSize: number, maxWidth: number) => {
+  return (frame: AreaFrame, lines: string[], fontSize: number, maxWidth: number) => {
     const anchor = frame.toLatLng(frame.pole)
     const p = map.latLngToContainerPoint(anchor)
-    const rawW = text.length * fontSize * 0.6
+    const rawW = Math.max(...lines.map((l) => l.length)) * fontSize * 0.6
     const w = Math.min(maxWidth, Math.max(22, rawW))
-    const lines = Math.max(1, Math.ceil(rawW / maxWidth))
-    const h = lines * fontSize * 1.18 + 2
+    const h = lines.length * fontSize * 1.18 + 2
     // Noms toujours droits (spec) : la boîte occupée est simplement celle du texte.
     const bw = w
     const bh = h
 
     const offsets: [number, number][] = [
       [0, 0],
-      [0, -h * 0.55],
-      [0, h * 0.55],
-      [-w * 0.25, 0],
-      [w * 0.25, 0],
-      [0, -h * 1.1],
-      [0, h * 1.1],
-      [-w * 0.35, -h * 0.6],
-      [w * 0.35, -h * 0.6],
-      [-w * 0.35, h * 0.6],
-      [w * 0.35, h * 0.6],
+      [0, -h * 0.6],
+      [0, h * 0.6],
+      [-w * 0.3, 0],
+      [w * 0.3, 0],
+      [0, -h * 1.2],
+      [0, h * 1.2],
+      [-w * 0.4, -h * 0.65],
+      [w * 0.4, -h * 0.65],
+      [-w * 0.4, h * 0.65],
+      [w * 0.4, h * 0.65],
+      [-w * 0.5, -h * 1.3],
+      [w * 0.5, -h * 1.3],
+      [-w * 0.5, h * 1.3],
+      [w * 0.5, h * 1.3],
+      [0, -h * 1.9],
+      [0, h * 1.9],
     ]
 
     for (const [dx, dy] of offsets) {
@@ -757,10 +762,10 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
   const place: LabelPlacer = createLabelPlacer(map)
   for (const { frame, name, kind } of items) {
     if (kind === 'region') {
-      // RÉGIONS (spec client) : nom CENTRÉ au cœur de SA région (jamais
-      // déplacé), police proportionnée à la taille de la zone, mots entiers
-      // remis à la ligne (jamais coupés). Petite (Île-de-France) = police
-      // plus discrète mais toujours centrée.
+      // RÉGIONS (spec client) : nom proportionné à la taille de la zone, mots
+      // entiers remis à la ligne (jamais coupés), CENTRÉ au cœur de la région
+      // — et DÉCALÉ au besoin (positions essayées du centre vers l'extérieur,
+      // toujours DANS la région) pour ne jamais superposer un voisin.
       const { wPx, hPx } = areaPixelSize(map, frame)
       let fontSize = Math.max(9, Math.min(13, Math.min(wPx, hPx) * 0.14))
       const maxWidth = Math.max(56, Math.min(150, wPx * 0.92))
@@ -771,8 +776,9 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
         lines = wrapLabelWords(name, fontSize, maxWidth)
         height = lines.length * fontSize * 1.22
       }
+      const pos = place(frame, lines, fontSize, maxWidth)
       L.marker(frame.toLatLng(frame.pole), {
-        icon: areaLabelIcon(lines, kind, fontSize, maxWidth, 0, 0),
+        icon: areaLabelIcon(lines, kind, fontSize, maxWidth, pos?.dx ?? 0, pos?.dy ?? 0),
         interactive: false,
         keyboard: false,
         zIndexOffset: -200,
@@ -785,7 +791,7 @@ function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]
     const sizes = [10.5, 9.5, 8.5]
     let ok = false
     for (const fontSize of sizes) {
-      const pos = place(frame, name, fontSize, maxWidth)
+      const pos = place(frame, wrapLabelWords(name, fontSize, maxWidth), fontSize, maxWidth)
       if (!pos) continue
       L.marker(frame.toLatLng(frame.pole), {
         icon: areaLabelIcon(
@@ -1675,7 +1681,7 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
                 disabled={!canValidate}
                 onClick={validate}
                 className={cn(
-                  'h-auto shrink-0 px-4 shadow-lg transition-transform',
+                  'h-auto min-w-[104px] flex-1 justify-center px-5 shadow-lg transition-transform sm:flex-none sm:px-7',
                   celebrate &&
                     'scale-105 bg-success-600 from-success-600 via-success-600 to-success-600 shadow-glow',
                 )}

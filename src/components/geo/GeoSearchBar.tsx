@@ -444,7 +444,9 @@ export function GeoSearchBar({ className }: { className?: string }) {
           </span>
         </div>
       )}
-      {deptPick && (!deptValidated || cityPick) && (
+      {/* « Valider » toujours visible dès qu'un département est choisi
+          (spec client) : il confirme le département, puis la ville choisie. */}
+      {deptPick && (
         <div className="geo-pop flex w-full justify-end">
           <button
             type="button"
