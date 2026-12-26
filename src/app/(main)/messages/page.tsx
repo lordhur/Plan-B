@@ -99,63 +99,56 @@ export default function MessagesPage() {
     )
   }
 
-  const myName = user ? user.displayName || `${user.firstName} ${user.lastName}` : 'Moi'
-
   return (
     <div className="mx-auto max-w-2xl md:-mt-6 md:space-y-6 md:py-6">
-      {/* En-tête : avatar à anneau dégradé, pseudo, stylo (nouveau message), menu */}
-      <header className="flex items-center gap-3 px-4 pb-3 pt-3 md:hidden">
-        <span className="story-ring shrink-0 rounded-full p-[2.5px]">
-          <Avatar
-            src={user?.avatarUrl ?? null}
-            name={myName}
-            className="h-[52px] w-[52px] border-[3px] border-bg"
-          />
-        </span>
-        <h1 className="min-w-0 flex-1 truncate text-[1.6rem] font-extrabold leading-tight tracking-tight">
-          {myName}
-        </h1>
-        <Link
-          href="/friends"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-fg transition-colors hover:bg-bg-secondary active:scale-95"
-          aria-label="Nouveau message"
-        >
-          <PenSquare className="h-6 w-6" strokeWidth={1.8} aria-hidden />
-        </Link>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label="Menu des messages"
-              className="flex h-11 w-11 items-center justify-center rounded-full text-fg transition-colors hover:bg-bg-secondary"
+      {/* (spec client) SANS photo de profil ni nom : le titre « Messages »
+          remonte en haut de la page, avec les actions À DROITE (nouveau
+          message, options) — même style/hauteur que les autres onglets. */}
+      <PageTitle
+        icon={MessageCircle}
+        title={t('msg_title')}
+        subtitle={t('msg_subtitle')}
+        actions={
+          <>
+            <Link
+              href="/friends"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-fg transition-colors hover:bg-bg-secondary active:scale-95"
+              aria-label="Nouveau message"
             >
-              <Menu className="h-6 w-6" strokeWidth={2.1} aria-hidden />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem asChild>
-              <Link href="/friends">
-                <PenSquare className="h-4 w-4" aria-hidden /> Nouveau message
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/friends">
-                <Users className="h-4 w-4" aria-hidden /> Mes amis
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/profile/settings">
-                <Settings className="h-4 w-4" aria-hidden /> Paramètres
-              </Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </header>
-
-      {/* Titre de l'onglet — MÊME style/hauteur que les autres onglets
-          (spec client) : icône + « Messages » + sous-titre, partout. */}
-      <PageTitle icon={MessageCircle} title={t('msg_title')} subtitle={t('msg_subtitle')} />
+              <PenSquare className="h-6 w-6" strokeWidth={1.8} aria-hidden />
+            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Menu des messages"
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-fg transition-colors hover:bg-bg-secondary"
+                >
+                  <Menu className="h-6 w-6" strokeWidth={2.1} aria-hidden />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem asChild>
+                  <Link href="/friends">
+                    <PenSquare className="h-4 w-4" aria-hidden /> Nouveau message
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/friends">
+                    <Users className="h-4 w-4" aria-hidden /> Mes amis
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/profile/settings">
+                    <Settings className="h-4 w-4" aria-hidden /> Paramètres
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        }
+      />
 
       {/* Recherche — pilule grise arrondie */}
       <div className="px-4 pb-4 md:px-0 md:pb-0">
