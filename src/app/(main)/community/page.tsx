@@ -1,6 +1,7 @@
 'use client'
 
 import { Store, Users, UsersRound } from 'lucide-react'
+import { PageTitle } from '@/components/common/PageTitle'
 import * as React from 'react'
 
 import { GroupsDirectory } from '@/components/community/GroupsDirectory'
@@ -107,23 +108,36 @@ export default function CommunityPage() {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
     event.preventDefault()
     const index = TAB_IDS.indexOf(tab)
-    const next = TAB_IDS[(index + (event.key === 'ArrowRight' ? 1 : TAB_IDS.length - 1)) % TAB_IDS.length]!
+    const next =
+      TAB_IDS[(index + (event.key === 'ArrowRight' ? 1 : TAB_IDS.length - 1)) % TAB_IDS.length]!
     select(next)
     btnRefs.current[next]?.focus()
   }
 
   const TABS = [
-    { id: 'membres' as CommunityTab, label: t('community_tab_members'), icon: Users, hint: t('community_members_hint') },
-    { id: 'groupes' as CommunityTab, label: t('community_tab_groups'), icon: UsersRound, hint: t('community_groups_hint') },
-    { id: 'pages' as CommunityTab, label: t('community_tab_pages'), icon: Store, hint: t('community_pages_hint') },
+    {
+      id: 'membres' as CommunityTab,
+      label: t('community_tab_members'),
+      icon: Users,
+      hint: t('community_members_hint'),
+    },
+    {
+      id: 'groupes' as CommunityTab,
+      label: t('community_tab_groups'),
+      icon: UsersRound,
+      hint: t('community_groups_hint'),
+    },
+    {
+      id: 'pages' as CommunityTab,
+      label: t('community_tab_pages'),
+      icon: Store,
+      hint: t('community_pages_hint'),
+    },
   ]
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-extrabold tracking-tight">{t('community_title')}</h1>
-        <p className="text-sm text-fg-muted">{t('community_subtitle')}</p>
-      </header>
+      <PageTitle icon={Users} title={t('community_title')} subtitle={t('community_subtitle')} />
 
       {/* Trois grands sous-onglets — encart violet coulissant */}
       <div
@@ -175,9 +189,7 @@ export default function CommunityPage() {
         })}
       </div>
 
-      <p className="text-xs font-medium text-fg-muted">
-        {TABS.find((x) => x.id === tab)?.hint}
-      </p>
+      <p className="text-xs font-medium text-fg-muted">{TABS.find((x) => x.id === tab)?.hint}</p>
 
       <div
         role="tabpanel"

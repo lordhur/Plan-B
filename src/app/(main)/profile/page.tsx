@@ -1,11 +1,12 @@
 'use client'
 
-import { Award, CalendarDays, Sparkles, Users } from 'lucide-react'
+import { Award, CalendarDays, Sparkles, UserRound, Users } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import { EmptyState } from '@/components/common/EmptyState'
+import { PageTitle } from '@/components/common/PageTitle'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 import { EventCard } from '@/components/events/EventCard'
 import { AlbumsSection } from '@/components/profile/AlbumsSection'
@@ -74,7 +75,10 @@ export default function MyProfilePage() {
   const hasStory = Boolean(stories?.some((group) => group.isMe && group.items.length > 0))
 
   return (
-    <div className="mx-auto -mt-6 max-w-2xl pb-24 md:mt-0 md:pb-6">
+    <div className="mx-auto max-w-2xl pb-24 md:-mt-6 md:pb-6">
+      {/* Titre de l'onglet — MÊME style/hauteur que les autres onglets
+          (spec client) : icône + « Profil », au-dessus de la couverture. */}
+      <PageTitle icon={UserRound} title={t('nav_profile_tab')} />
       <ProfileHeader
         user={{
           displayName: me.displayName,
