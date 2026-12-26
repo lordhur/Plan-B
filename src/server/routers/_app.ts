@@ -1,4 +1,5 @@
 import { agendaRouter } from './agenda'
+import { adminRouter } from './admin'
 import { albumsRouter } from './albums'
 import { authRouter } from './auth'
 import { billingRouter } from './billing'
@@ -25,6 +26,7 @@ import { createTRPCRouter } from '../trpc'
  */
 export const appRouter = createTRPCRouter({
   auth: authRouter,
+  admin: adminRouter,
   oauth: oauthRouter,
   events: eventsRouter,
   users: usersRouter,
