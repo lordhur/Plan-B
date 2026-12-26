@@ -386,10 +386,11 @@ nav * {
   border: 1px solid rgb(var(--border) / 0.6);
 }
 
-/* --- Entrées en cascade (index via --i) --- */
+/* --- Entrée des cartes : TOUT apparaît EN MÊME TEMPS (spec client) —
+       plus de cascade décalée, la page entière se révèle d'un seul mouvement
+       fluide, sans écran blanc qui traîne. --- */
 .animate-card-in {
   animation: card-in 0.4s ease-out both;
-  animation-delay: calc(var(--i, 0) * 55ms);
 }
 
 /* Bordure lumineuse discrète au survol des cartes */

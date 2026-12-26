@@ -40,6 +40,53 @@ function norm(s: string): string {
 }
 
 /**
+ * Clé LOOSE (spec client) : accents, casse, TIRETS, apostrophes et ponctuation
+ * ne gênent plus la recherche — « Saint-Tropez », « saint tropez » et
+ * « sainttropez » mènent tous à la même ville.
+ */
+function loose(s: string): string {
+  return norm(s)
+    .replace(/[-'.`’]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/** Version compacte (sans espaces) pour comparer quelle que soit la syntaxe. */
+function tight(s: string): string {
+  return loose(s).replace(/ /g, '')
+}
+
+/** Sous-séquence : les lettres de la requête apparaissent dans l'ordre. */
+function subseq(q: string, s: string): boolean {
+  let i = 0
+  for (let j = 0; j < s.length && i < q.length; j++) {
+    if (s[j] === q[i]) i += 1
+  }
+  return i === q.length
+}
+
+/** Distance d'édition bornée : tolère les petites fautes d'orthographe. */
+function withinEdit(a: string, b: string, max: number): boolean {
+  if (a === b) return true
+  if (Math.abs(a.length - b.length) > max) return false
+  const prev: number[] = new Array(b.length + 1)
+  const cur: number[] = new Array(b.length + 1)
+  for (let j = 0; j <= b.length; j++) prev[j] = j
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i
+    let best = cur[0]!
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      cur[j] = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + cost)
+      if (cur[j]! < best) best = cur[j]!
+    }
+    if (best > max) return false
+    for (let j = 0; j <= b.length; j++) prev[j] = cur[j]!
+  }
+  return prev[b.length]! <= max
+}
+
+/**
  * Recherche de lieu (ville / département / région) + jauge de rayon en km,
  * DIRECTEMENT dans le fil d'actualité. Entonnoir demandé par le client :
  * région puis département puis ville — la jauge km et « Valider »
@@ -104,16 +151,20 @@ export function GeoSearchBar({ className }: { className?: string }) {
   }, [q, deptPick])
 
   const suggestions = useMemo<Suggestion[]>(() => {
-    const n = norm(q.trim())
+    const n = loose(q.trim())
     if (n.length < 2) return []
+    const nt = tight(q.trim())
+    // Correspondance exacte — quelle que soit la syntaxe (tirets, espaces,
+    // apostrophes, accents).
+    const exact = (s: string) => loose(s).includes(n) || tight(s).includes(nt)
     const out: Suggestion[] = []
     for (const r of FRENCH_REGIONS) {
-      if (norm(r.name).includes(n)) {
+      if (exact(r.name)) {
         out.push({ kind: 'region', label: r.name, kindLabel: t('feed_search_region'), zone: r })
       }
     }
     for (const d of FRENCH_DEPTS) {
-      if (norm(d.name).includes(n) || norm(d.code) === n || norm(d.code).startsWith(n)) {
+      if (exact(d.name) || norm(d.code) === n || norm(d.code).startsWith(n)) {
         out.push({
           kind: 'dept',
           label: d.name,
@@ -130,21 +181,36 @@ export function GeoSearchBar({ className }: { className?: string }) {
       const lon = c.centre?.coordinates?.[0]
       const lat = c.centre?.coordinates?.[1]
       if (!nom || typeof lat !== 'number' || typeof lon !== 'number') continue
-      const key = norm(nom)
-      if (seen.has(key) || !key.includes(n)) continue
+      const key = tight(nom)
+      if (seen.has(key)) continue
       seen.add(key)
       cities.push({ name: nom, lat, lon, pop: c.population ?? 0 })
     }
     for (const c of FRENCH_CITIES) {
-      if (!norm(c.name).includes(n)) continue
-      const key = norm(c.name)
+      const key = tight(c.name)
       if (seen.has(key)) continue
       seen.add(key)
       cities.push({ name: c.name, lat: c.lat, lon: c.lon, pop: c.pop })
     }
+    // Aide à l'orthographe (spec client) : 1) syntaxe libre, 2) lettres dans
+    // l'ordre (« ment » → Menton), 3) petites fautes tolérées (« manton »).
+    let picked = cities.filter((c) => exact(c.name))
+    if (picked.length === 0) {
+      picked = cities.filter((c) => subseq(nt, tight(c.name)))
+    }
+    if (picked.length === 0) {
+      const tol = nt.length >= 7 ? 2 : 1
+      picked = cities.filter((c) => {
+        const full = tight(c.name)
+        return (
+          withinEdit(nt, full, tol) ||
+          c.name.split(/[\s-]/).some((w) => w.length >= 4 && withinEdit(nt, tight(w), tol))
+        )
+      })
+    }
     // Les villes les plus peuplées d'abord.
-    cities.sort((a, b) => b.pop - a.pop)
-    for (const c of cities) {
+    picked.sort((a, b) => b.pop - a.pop)
+    for (const c of picked) {
       if (out.length >= 10) break
       out.push({
         kind: 'city',
