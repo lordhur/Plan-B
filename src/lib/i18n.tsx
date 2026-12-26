@@ -151,6 +151,8 @@ const dict: Record<Lang, Record<string, string>> = {
     settings_show_online_hint: 'Les membres voient si vous êtes en ligne et depuis quand.',
     feed_intro_prev: 'Fiche précédente',
     feed_intro_next: 'Fiche suivante',
+    feed_home_title: 'Accueil',
+    feed_home_sub: 'Les plans de votre zone, en un coup d’œil.',
     // Administration
     nav_admin: 'Admin',
     admin_title: 'Administration',
@@ -503,6 +505,8 @@ const dict: Record<Lang, Record<string, string>> = {
     settings_show_online_hint: 'Members can see whether you are online and since when.',
     feed_intro_prev: 'Previous card',
     feed_intro_next: 'Next card',
+    feed_home_title: 'Home',
+    feed_home_sub: 'Plans from your area, at a glance.',
     // Admin dashboard
     nav_admin: 'Admin',
     admin_title: 'Admin dashboard',

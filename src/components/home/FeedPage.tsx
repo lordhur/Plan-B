@@ -1,6 +1,15 @@
 'use client'
 
-import { Camera, ChevronLeft, ChevronRight, Compass, MapPin, Sparkles, Video } from 'lucide-react'
+import {
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  House,
+  MapPin,
+  Sparkles,
+  Video,
+} from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { trpc } from '@/lib/trpc'
@@ -131,15 +140,15 @@ export function FeedPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       {/* Visiteur : l'accueil réel est le fil — voir les plans et les fiches
-          de sa zone est possible sans compte. Encart RÉDUIT (spec client) :
-          SANS badge « Plan B » ni boutons — l'inscription reste accessible
-          via la barre du haut. */}
+          de sa zone est possible sans compte. (spec client) La phrase « Ne
+          postez plus… » reste sur la page de la CARTE uniquement : ici, un
+          titre « Accueil » dans le même style que la page Activité. */}
       {!isAuthenticated && !userLoading && (
-        <section className="rounded-3xl border border-border bg-card/70 px-4 py-3 sm:px-6 sm:py-4">
-          <h1 className="line-clamp-2 text-base font-extrabold tracking-tight sm:text-xl">
-            {t('landing_baseline')}
+        <section aria-label={t('feed_home_title')}>
+          <h1 className="flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
+            <House className="h-5 w-5 text-primary-600" aria-hidden /> {t('feed_home_title')}
           </h1>
-          <p className="mt-1 hidden max-w-2xl text-sm text-fg-muted sm:block">{t('landing_sub')}</p>
+          <p className="text-xs text-fg-muted">{t('feed_home_sub')}</p>
         </section>
       )}
 

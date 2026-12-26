@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
+import { pageSlideState } from '@/lib/pageSlide'
 import { Footer } from './Footer'
 
 /**
@@ -42,6 +43,9 @@ export function MainShell({ children }: { children: React.ReactNode }) {
     if (next !== prev) {
       setDir(prev >= 0 && next >= 0 ? (next > prev ? 'right' : 'left') : 'none')
       prevTab.current = next
+      // Publié pour les pages hors onglets (Connexion…) : elles rejouent le
+      // même glissé en partant de l'onglet d'où l'utilisateur vient.
+      pageSlideState.lastTab = next
     }
   }, [pathname])
 
