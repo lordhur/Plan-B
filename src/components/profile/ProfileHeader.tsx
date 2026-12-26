@@ -5,6 +5,8 @@ import Link from 'next/link'
 import * as React from 'react'
 
 import { Avatar } from '@/components/ui/avatar'
+import { useLang } from '@/lib/i18n'
+import { presenceLabel } from '@/lib/presence'
 import { cn } from '@/lib/utils'
 import {
   type ProfileLink,
@@ -126,8 +128,10 @@ export interface ProfileHeaderUser {
   eventsAttended: number
   /** Plans organisés. */
   eventsCreated: number
-  averageRating: number
-  totalRatings: number
+  /** Présence : dernier signe de vie (affichée si showOnlineStatus). */
+  lastSeenAt?: Date | string | null
+  /** Réglage du membre : afficher publiquement son statut en ligne. */
+  showOnlineStatus?: boolean
   bio: string | null
   /** Liens du profil, déjà triés dans l'ordre d'affichage. */
   links: ProfileLink[]
@@ -148,6 +152,10 @@ export function ProfileHeader({
   unreadCount?: number
 }) {
   const name = user.displayName || `${user.firstName} ${user.lastName}`
+
+  const { t } = useLang()
+  // Présence : « En ligne » ou « Vu(e) il y a … » (si le réglage l'autorise).
+  const presence = user.showOnlineStatus ? presenceLabel(user.lastSeenAt, t) : null
 
   const tiles: { key: ProfileTab; label: string; icon: typeof Images }[] = [
     { key: 'media', label: 'Média', icon: Images },
@@ -267,12 +275,31 @@ export function ProfileHeader({
                 <dd className="font-bold">{user.eventsCreated}</dd>
                 <dt className="text-fg-muted">Organisés</dt>
               </div>
-              <span aria-hidden className="h-5 w-px bg-border" />
-              <div className="flex items-center gap-1" title={`${user.totalRatings} avis`}>
-                <Star className="h-4 w-4 fill-accent-500 text-accent-500" aria-hidden />
-                <dd className="font-bold">{user.averageRating.toFixed(1).replace('.', ',')}</dd>
-                <dt className="sr-only">note sur 5</dt>
-              </div>
+              {/* Présence (spec client : la note ⭐ est remplacée par le statut
+                  « en ligne / vu il y a … », masquable dans les réglages). */}
+              {user.showOnlineStatus && presence && (
+                <>
+                  <span aria-hidden className="h-5 w-px bg-border" />
+                  <div className="flex items-center gap-1" title={presence.label}>
+                    <span
+                      className={cn(
+                        'h-2.5 w-2.5 rounded-full',
+                        presence.online ? 'bg-success-500' : 'bg-neutral-400',
+                      )}
+                      aria-hidden
+                    />
+                    <dd
+                      className={cn(
+                        'font-bold',
+                        presence.online ? 'text-success-600' : 'text-fg-muted',
+                      )}
+                    >
+                      {presence.label}
+                    </dd>
+                    <dt className="sr-only">{t('presence_online')}</dt>
+                  </div>
+                </>
+              )}
             </dl>
           </div>
         </div>

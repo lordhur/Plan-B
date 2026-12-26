@@ -1,10 +1,12 @@
 'use client'
 
-import { Award, ArrowLeft, MapPin, MessageCircle, Star } from 'lucide-react'
+import { Award, ArrowLeft, MapPin, MessageCircle } from 'lucide-react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
+import { useLang } from '@/lib/i18n'
+import { presenceLabel } from '@/lib/presence'
 import { trpc } from '@/lib/trpc'
-import { ageFromBirthDate } from '@/lib/utils'
+import { ageFromBirthDate, cn } from '@/lib/utils'
 import { formatRelative } from '@/lib/date'
 import { Avatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -21,6 +23,7 @@ import { FriendButton } from '@/components/friends/FriendButton'
 /** PROFIL PUBLIC d'un autre utilisateur. */
 export default function PublicProfilePage() {
   const params = useParams<{ userId: string }>()
+  const { t } = useLang()
   const {
     data: profile,
     isLoading,
@@ -44,6 +47,8 @@ export default function PublicProfilePage() {
   }
 
   const displayName = profile.displayName || `${profile.firstName} ${profile.lastName}`
+  // Présence : « En ligne » / « Vu(e) il y a … » (masquée si désactivée).
+  const presence = profile.showOnlineStatus ? presenceLabel(profile.lastSeenAt, t) : null
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -72,14 +77,33 @@ export default function PublicProfilePage() {
             <p className="mt-1 text-sm font-semibold">💼 {profile.profession}</p>
           )}
           {profile.education && <p className="text-sm text-fg-muted">🎓 {profile.education}</p>}
-          <p className="mt-2 flex items-center gap-2 text-sm">
-            <span className="font-semibold text-warning-600">
-              <Star className="mr-0.5 inline h-3.5 w-3.5 fill-current" aria-hidden />
-              {profile.averageRating.toFixed(1)}
-            </span>
-            <span className="text-fg-muted">({profile.totalRatings} avis)</span>
-            {profile.trustScore >= 80 && <Badge variant="secondary">Membre de confiance</Badge>}
-          </p>
+          {/* Présence (spec client : la note ⭐ devient le statut en ligne,
+              masqué si le membre l'a désactivé dans ses réglages). */}
+          {presence && (
+            <p className="mt-2 flex items-center gap-2 text-sm">
+              <span
+                className={cn(
+                  'inline-block h-2.5 w-2.5 rounded-full',
+                  presence.online ? 'bg-success-500' : 'bg-neutral-400',
+                )}
+                aria-hidden
+              />
+              <span
+                className={cn(
+                  'font-semibold',
+                  presence.online ? 'text-success-600' : 'text-fg-muted',
+                )}
+              >
+                {presence.label}
+              </span>
+              {profile.trustScore >= 80 && <Badge variant="secondary">Membre de confiance</Badge>}
+            </p>
+          )}
+          {!presence && profile.trustScore >= 80 && (
+            <p className="mt-2">
+              <Badge variant="secondary">Membre de confiance</Badge>
+            </p>
+          )}
 
           {profile.badges.length > 0 && (
             <ul className="mt-4 flex flex-wrap justify-center gap-1.5" aria-label="Badges">

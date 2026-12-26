@@ -2,7 +2,6 @@
 
 import { usePathname } from 'next/navigation'
 import { Footer } from './Footer'
-import { VerifyEmailBanner } from './VerifyEmailBanner'
 
 /**
  * Coquille du contenu principal.
@@ -23,7 +22,8 @@ export function MainShell({ children }: { children: React.ReactNode }) {
         className="mx-auto flex w-full max-w-6xl flex-1 flex-col"
         style={{ paddingTop: 'var(--nav-h, 4.5rem)' }}
       >
-        <VerifyEmailBanner />
+        {/* Rappel e-mail : SUPPRIMÉ ici (spec client) — chaque page concernée
+            (profil, vérification) affiche son propre encart plus discret. */}
         <main
           id="main"
           className={

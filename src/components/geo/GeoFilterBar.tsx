@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { searchCities } from '@/lib/frenchCities'
 import { useLang } from '@/lib/i18n'
 import {
-  DEFAULT_RADIUS_KM,
   MAX_RADIUS_KM,
   MIN_RADIUS_KM,
   syncGeoFromStorage,
@@ -130,14 +129,14 @@ export function GeoFilterBar({
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 min-w-[190px]" ref={boxRef}>
+        <div className="relative min-w-[190px] flex-1" ref={boxRef}>
           <MapPin
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-600 dark:text-primary-400"
             aria-hidden
           />
           <input
             type="text"
-            value={open ? query : zoneName ?? ''}
+            value={open ? query : (zoneName ?? '')}
             onChange={(e) => {
               setQuery(e.target.value)
               setOpen(true)
@@ -167,9 +166,7 @@ export function GeoFilterBar({
           {open && (
             <div className="absolute left-0 right-0 z-30 mt-1 max-h-64 overflow-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
               {suggestions.length === 0 ? (
-                <p className="px-3 py-2 text-xs text-neutral-500">
-                  {t('geo_type_hint')}
-                </p>
+                <p className="px-3 py-2 text-xs text-neutral-500">{t('geo_type_hint')}</p>
               ) : (
                 suggestions.map((c) => (
                   <button
@@ -207,7 +204,10 @@ export function GeoFilterBar({
         </div>
 
         <div className="flex items-center gap-2 rounded-xl bg-neutral-100 px-3 py-2 dark:bg-neutral-800">
-          <label htmlFor="geo-radius" className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+          <label
+            htmlFor="geo-radius"
+            className="text-xs font-semibold uppercase tracking-wide text-neutral-500"
+          >
             {t('geo_radius')}
           </label>
           <input
@@ -221,36 +221,19 @@ export function GeoFilterBar({
             aria-valuetext={`${radiusKm} kilomètres`}
             className="h-2 w-28 cursor-pointer appearance-none rounded-full bg-neutral-300 accent-primary-600 dark:bg-neutral-600 sm:w-36"
           />
-          <span className="min-w-[3.75rem] rounded-lg bg-primary-600 px-2 py-1 text-center text-xs font-bold text-white tabular-nums">
+          <span className="min-w-[3.75rem] rounded-lg bg-primary-600 px-2 py-1 text-center text-xs font-bold tabular-nums text-white">
             {radiusKm} km
           </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setRadiusKm(DEFAULT_RADIUS_KM)}
-          className="rounded-lg px-2 py-1 text-xs font-semibold text-neutral-500 underline-offset-2 hover:text-primary-700 hover:underline dark:hover:text-primary-300"
-          aria-label={t('geo_reset_radius').replace('{km}', String(DEFAULT_RADIUS_KM))}
-        >
-          {DEFAULT_RADIUS_KM} km
-        </button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
-        <span className="inline-flex items-center gap-1 font-medium text-neutral-600 dark:text-neutral-300">
-          <MapPin className="h-3.5 w-3.5" aria-hidden />
-          {zoneName ? (
-            filter?.type === 'region' || filter?.type === 'dept' ? (
-              <>{t('geo_zone').replace('{zone}', zoneName)}</>
-            ) : (
-              <>{t('geo_around').replace('{city}', zoneName).replace('{km}', String(radiusKm))}</>
-            )
-          ) : (
-            <>{t('geo_none').replace('{km}', String(radiusKm))}</>
+          {/* Nombre de résultats, À DROITE de la jauge (spec client : les
+              libellés de zone et le rappel « 25 km » sont supprimés). */}
+          {resultLabel && (
+            <span className="min-w-0 truncate text-[11px] font-semibold text-primary-700 dark:text-primary-300">
+              {resultLabel}
+            </span>
           )}
-        </span>
-        {resultLabel && <span className="font-semibold text-primary-700 dark:text-primary-300">{resultLabel}</span>}
+        </div>
       </div>
+
       {geoError && <p className="text-xs font-medium text-red-600">{geoError}</p>}
     </div>
   )

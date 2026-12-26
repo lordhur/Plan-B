@@ -34,6 +34,7 @@ const publicProfileSelect = {
   spotify: true,
   socialLinks: true,
   lastSeenAt: true,
+  showOnlineStatus: true,
   profilePhotos: { orderBy: { order: 'asc' }, take: 12 },
   favoriteCategories: { select: { id: true, slug: true, name: true, icon: true, color: true } },
   createdAt: true,
