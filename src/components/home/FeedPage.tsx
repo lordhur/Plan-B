@@ -1,6 +1,6 @@
 'use client'
 
-import { Camera, Compass, LogIn, MapPin, Sparkles, Video } from 'lucide-react'
+import { Camera, Compass, MapPin, Sparkles, Video } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { trpc } from '@/lib/trpc'
@@ -128,28 +128,15 @@ export function FeedPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       {/* Visiteur : l'accueil réel est le fil — voir les plans et les fiches
-          de sa zone est possible sans compte ; s'inscrire pour agir. */}
+          de sa zone est possible sans compte. Encart RÉDUIT (spec client) :
+          SANS badge « Plan B » ni boutons — l'inscription reste accessible
+          via la barre du haut. */}
       {!isAuthenticated && !userLoading && (
-        <section className="rounded-3xl border border-border bg-card/70 px-4 py-4 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary-600">Plan B</p>
-          <h1 className="mt-1 text-lg font-extrabold tracking-tight sm:text-xl">
+        <section className="rounded-3xl border border-border bg-card/70 px-4 py-3 sm:px-6 sm:py-4">
+          <h1 className="line-clamp-2 text-base font-extrabold tracking-tight sm:text-xl">
             {t('landing_baseline')}
           </h1>
           <p className="mt-1 hidden max-w-2xl text-sm text-fg-muted sm:block">{t('landing_sub')}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button asChild size="sm">
-              <Link href="/register">
-                <Sparkles className="h-4 w-4" aria-hidden />
-                {t('feed_create_account')}
-              </Link>
-            </Button>
-            <Button asChild variant="secondary" size="sm">
-              <Link href="/login">
-                <LogIn className="h-4 w-4" aria-hidden />
-                {t('auth_login_title')}
-              </Link>
-            </Button>
-          </div>
         </section>
       )}
 
