@@ -105,6 +105,7 @@ export type SessionUser = {
   eventsAttended: number
   isBanned: boolean
   isActive: boolean
+  role: string
   createdAt: Date
 }
 
@@ -140,6 +141,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
         eventsAttended: true,
         isBanned: true,
         isActive: true,
+        role: true,
         createdAt: true,
       },
     })

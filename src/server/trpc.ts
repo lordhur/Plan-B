@@ -61,3 +61,11 @@ export const verifiedProcedure = protectedProcedure.use(({ ctx, next }) => {
   }
   return next({ ctx })
 })
+
+/** Procédure réservée aux administrateurs (User.role = "admin"). */
+export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== 'admin') {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Accès réservé aux administrateurs' })
+  }
+  return next({ ctx })
+})

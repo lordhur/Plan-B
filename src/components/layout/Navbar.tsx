@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, Camera, CalendarPlus, LogIn, Plus, Store, UsersRound } from 'lucide-react'
+import { Bell, Camera, CalendarPlus, LogIn, Plus, Shield, Store, UsersRound } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
@@ -94,7 +94,7 @@ function BellLink({ unreadCount }: { unreadCount: number }) {
 
 /** Barre de navigation principale (deux rangées, toujours visible). */
 export function Navbar() {
-  const { isAuthenticated, isLoading } = useCurrentUser()
+  const { isAuthenticated, isLoading, user } = useCurrentUser()
   const { lang, toggle: toggleLang, t } = useLang()
 
   const { data: unread } = trpc.notifications.unreadCount.useQuery(undefined, {
@@ -179,7 +179,19 @@ export function Navbar() {
               ne clignote pas entre les deux pendant les rechargements.
             */}
             {isAuthenticated ? (
-              <BellLink unreadCount={unread?.count ?? 0} />
+              <>
+                {/* Dashboard d'administration — visible uniquement par les admins. */}
+                {user?.role === 'admin' && (
+                  <Link
+                    href="/admin"
+                    aria-label={t('nav_admin')}
+                    className="flex h-10 min-h-0 w-10 items-center justify-center rounded-full text-fg transition-colors hover:bg-bg-secondary hover:text-accent-600 focus-visible:outline-none sm:h-11 sm:w-11"
+                  >
+                    <Shield className="h-[21px] w-[21px]" strokeWidth={1.9} aria-hidden />
+                  </Link>
+                )}
+                <BellLink unreadCount={unread?.count ?? 0} />
+              </>
             ) : isLoading ? (
               <div className="h-9 w-[5.75rem] rounded-full bg-border/40" aria-hidden />
             ) : (
