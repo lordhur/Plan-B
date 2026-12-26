@@ -808,9 +808,9 @@ type LabelPlacer = ReturnType<typeof createLabelPlacer>
 const REGION_NUDGES: [prefix: string, dx: number, dy: number][] = [
   ['Bretagne', 0, -3], // monte de 3 px (conservé)
   ['Normandie', -2, -1], // monte d'1 px (et reste décalée à gauche de 2 px)
-  ['Nouvelle-Aquitaine', 4, -4], // se décale de 4 px (et monte de 4 px)
+  ['Nouvelle-Aquitaine', 4, 0], // se décale À DROITE de 4 px uniquement
   ['Bourgogne', 1, 2], // descend de 2 px et se décale à droite de 1 px
-  ['Auvergne', 2, 3], // descend de 3 px et se décale à droite de 2 px
+  ['Auvergne', 0, 3], // DESCEND de 3 px uniquement
   ['Hauts-de-France', 1, 0], // se décale à droite de 1 px
   ['Corse', 0, -2], // monte de 2 px
   ['Centre-Val de Loire', 1, 1], // se décale à droite d'1 px (descend d'1 px)
