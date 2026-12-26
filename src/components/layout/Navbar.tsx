@@ -129,7 +129,7 @@ export function Navbar() {
   return (
     <header
       ref={headerRef}
-      className="fixed inset-x-0 top-0 z-50 border-b border-border bg-bg/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-lg supports-[backdrop-filter]:bg-bg/85"
+      className="app-topbar-safe fixed inset-x-0 top-0 z-50 border-b border-border bg-bg/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-lg supports-[backdrop-filter]:bg-bg/85"
     >
       <div className="mx-auto w-full max-w-2xl px-4 pt-3.5 sm:px-6">
         {/* Rangée 1 : + · logo + « Plan B » · langue + cloche */}
