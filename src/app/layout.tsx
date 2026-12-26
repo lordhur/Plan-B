@@ -8,6 +8,7 @@ import { PWARegister } from '@/components/pwa-register'
 import { LangProvider } from '@/lib/i18n'
 import { AntiCopy } from '@/components/common/AntiCopy'
 import { AutoTranslate } from '@/components/common/AutoTranslate'
+import { MobileTabBar } from '@/components/layout/MobileTabBar'
 
 export const metadata: Metadata = {
   title: {
@@ -70,8 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `(function(){var p=function(e){e.preventDefault()};document.addEventListener('gesturestart',p);document.addEventListener('gesturechange',p);document.addEventListener('gestureend',p);var t=null;document.addEventListener('touchend',function(e){var n=Date.now();if(t&&n-t<350){e.preventDefault()}t=n},{passive:false});document.addEventListener('wheel',function(e){if(e.ctrlKey){e.preventDefault()}},{passive:false})})();`,
           }}
         />
-      </head>
-      <body className="font-sans">
+      </head>      <body className="font-sans">
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
@@ -83,6 +83,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <AutoTranslate />
               <AntiCopy />
               {children}
+              {/* Barre d'onglets du bas — SUR TOUTES LES PAGES (spec client :
+                  accueil, activité, messages, profil… y compris Connexion /
+                  Inscription). Elle se masque elle-même sur la carte d'accueil
+                  (data-mapview) et sur les écrans larges (md:hidden). */}
+              <MobileTabBar />
               <Toaster />
               <PWARegister />
             </LangProvider>
