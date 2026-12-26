@@ -180,16 +180,16 @@ export function FeedPage() {
           auto) avec jauge de rayon et « Valider » — le bandeau de zone est
           SUPPRIMÉ (spec client) : la puce du département choisie le remplace. */}
       <section aria-label={t('feed_zone')} className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {/* À côté du bandeau : retour rapide vers la carte */}
-          <Button asChild className="shrink-0">
-            <Link href="/welcome">
-              <MapPin className="h-4 w-4" aria-hidden />
-              {t('feed_map_button')}
-            </Link>
-          </Button>
-        </div>
-        <GeoSearchBar />
+        <GeoSearchBar
+          leading={
+            <Button asChild className="shrink-0">
+              <Link href="/welcome">
+                <MapPin className="h-4 w-4" aria-hidden />
+                {t('feed_map_button')}
+              </Link>
+            </Button>
+          }
+        />
       </section>
 
       {/* Fiche de présentation rotative — départ aléatoire, rotation 20 s */}
