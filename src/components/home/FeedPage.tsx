@@ -1,6 +1,6 @@
 'use client'
 
-import { Camera, Compass, LogIn, MapPin, Sparkles, Video, X } from 'lucide-react'
+import { Camera, Compass, LogIn, MapPin, Sparkles, Video } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { trpc } from '@/lib/trpc'
@@ -14,7 +14,6 @@ import { StoryRail } from '@/components/stories/StoryRail'
 import { syncGeoFromStorage, useLocationFilter } from '@/lib/locationFilter'
 import { useLang } from '@/lib/i18n'
 import { GeoSearchBar } from '@/components/geo/GeoSearchBar'
-import { cn } from '@/lib/utils'
 
 /**
  * FIL D'ACTUALITÉ — plans à venir, géolocalisés et classés par pertinence.
@@ -26,7 +25,7 @@ export function FeedPage() {
   const { user, isLoading: userLoading, isAuthenticated } = useCurrentUser()
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null)
   const [geoState, setGeoState] = useState<'idle' | 'loading' | 'ok' | 'denied'>('idle')
-  const { filter, clear, radiusKm } = useLocationFilter()
+  const { filter, radiusKm } = useLocationFilter()
 
   // Rayon mémorisé (km) relu côté client — évite tout décalage d'hydratation
   useEffect(() => {
@@ -177,38 +176,11 @@ export function FeedPage() {
         </div>
       )}
 
-      {/* Bloc « Plans et membres filtrés » : bandeau de zone + recherche de
-          lieu (propositions auto : ville / département / région) avec jauge
-          de rayon, et le bouton « Voir la carte » À CÔTÉ — on filtre sans
-          retourner sur la carte (spec client). */}
+      {/* Accès rapide : « Voir la carte » + recherche de lieu (propositions
+          auto) avec jauge de rayon et « Valider » — le bandeau de zone est
+          SUPPRIMÉ (spec client) : la puce du département choisie le remplace. */}
       <section aria-label={t('feed_zone')} className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            className={cn(
-              'flex min-w-[220px] flex-1 items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold',
-              filter
-                ? 'border-primary-500/40 bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-300'
-                : 'border-border bg-card/60 text-fg-muted',
-            )}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-              <span className="truncate">
-                {t('feed_zone')} : {filter ? filter.name : t('feed_zone_all')}
-                {filter && filter.type === 'city' ? ` (${radiusKm} km autour)` : ''}
-              </span>
-            </span>
-            {filter && (
-              <button
-                type="button"
-                onClick={clear}
-                className="ml-3 shrink-0 rounded-lg p-1 hover:bg-primary-500/20"
-                aria-label="Retirer le filtre géographique"
-              >
-                <X className="h-4 w-4" aria-hidden />
-              </button>
-            )}
-          </div>
           {/* À côté du bandeau : retour rapide vers la carte */}
           <Button asChild className="shrink-0">
             <Link href="/welcome">
