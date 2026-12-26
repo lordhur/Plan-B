@@ -636,6 +636,13 @@ function wrapLabelWords(name: string, fontSize: number, maxWidth: number): strin
   return lines
 }
 
+/** Aire approximative d'une zone en unités XY (pour trier les étiquettes). */
+function frameArea(frame: AreaFrame): number {
+  const xs = frame.ring.map((p) => p.x)
+  const ys = frame.ring.map((p) => p.y)
+  return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys))
+}
+
 /** Taille en pixels d'une zone au zoom courant (le nom s'adapte à SA zone). */
 function areaPixelSize(map: L.Map, frame: AreaFrame): { wPx: number; hPx: number } {
   try {
@@ -687,50 +694,67 @@ function createLabelPlacer(map: L.Map) {
   return (frame: AreaFrame, lines: string[], fontSize: number, maxWidth: number) => {
     const anchor = frame.toLatLng(frame.pole)
     const p = map.latLngToContainerPoint(anchor)
-    const rawW = Math.max(...lines.map((l) => l.length)) * fontSize * 0.6
+    // Largeur réaliste (0.64 px/char) : les boîtes correspondent au texte
+    // réel (gras, majuscules) — moins de vrais chevauchements.
+    const rawW = Math.max(...lines.map((l) => l.length)) * fontSize * 0.64
     const w = Math.min(maxWidth, Math.max(22, rawW))
     const h = lines.length * fontSize * 1.18 + 2
     // Noms toujours droits (spec) : la boîte occupée est simplement celle du texte.
     const bw = w
     const bh = h
 
-    const offsets: [number, number][] = [
-      [0, 0],
-      [0, -h * 0.6],
-      [0, h * 0.6],
-      [-w * 0.3, 0],
-      [w * 0.3, 0],
-      [0, -h * 1.2],
-      [0, h * 1.2],
-      [-w * 0.4, -h * 0.65],
-      [w * 0.4, -h * 0.65],
-      [-w * 0.4, h * 0.65],
-      [w * 0.4, h * 0.65],
-      [-w * 0.5, -h * 1.3],
-      [w * 0.5, -h * 1.3],
-      [-w * 0.5, h * 1.3],
-      [w * 0.5, h * 1.3],
-      [0, -h * 1.9],
-      [0, h * 1.9],
-    ]
+    // Décalages FINS d'abord (spec client : « de quelques pixels ») : le nom
+    // reste au plus près du centre de SA zone, en s'écartant juste assez.
+    const xs = [0, -w * 0.22, w * 0.22, -w * 0.45, w * 0.45, -w * 0.7, w * 0.7]
+    const ys = [0, -h * 0.4, h * 0.4, -h * 0.8, h * 0.8, -h * 1.3, h * 1.3]
+    const offsets: [number, number][] = []
+    for (const dy of ys) {
+      for (const dx of xs) {
+        if (dx === 0 && dy === 0) offsets.push([0, 0])
+        else if (dx === 0 || dy === 0) offsets.push([dx, dy])
+        else offsets.push([dx, dy])
+      }
+    }
+    offsets.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]))
+    // Suppression des doublons éventuels (le (0,0) est déjà en tête).
+    const seen = new Set<string>()
+    const unique = offsets.filter(([dx, dy]) => {
+      const k = `${Math.round(dx)}:${Math.round(dy)}`
+      if (seen.has(k)) return false
+      seen.add(k)
+      return true
+    })
 
-    for (const [dx, dy] of offsets) {
+    let best: { dx: number; dy: number; overlap: number } | null = null
+    for (const [dx, dy] of unique) {
       // Le nom doit rester à l'intérieur de sa propre zone (aligné sur son emplacement).
       const ll = map.containerPointToLatLng([p.x + dx, p.y + dy])
       const local = frame.toXY(ll.lat, ll.lng)
       if (polygonDist(local.x, local.y, frame.ring) <= 0) continue
       const r: LabelRect = { x: p.x + dx - bw / 2, y: p.y + dy - bh / 2, w: bw, h: bh }
-      const hit = placed.some(
-        (o) =>
+      let overlap = 0
+      for (const o of placed) {
+        if (
           r.x < o.x + o.w + gap &&
           r.x + r.w + gap > o.x &&
           r.y < o.y + o.h + gap &&
-          r.y + r.h + gap > o.y,
-      )
-      if (!hit) {
+          r.y + r.h + gap > o.y
+        ) {
+          overlap +=
+            (Math.min(r.x + r.w, o.x + o.w) - Math.max(r.x, o.x)) *
+            (Math.min(r.y + r.h, o.y + o.h) - Math.max(r.y, o.y))
+        }
+      }
+      if (overlap <= 0) {
         placed.push(r)
         return { dx, dy }
       }
+      // Mémorisé : le premier emplacement qui chevauche LE MOINS possible.
+      if (!best || overlap < best.overlap) best = { dx, dy, overlap }
+    }
+    if (best) {
+      placed.push({ x: p.x + best.dx - bw / 2, y: p.y + best.dy - bh / 2, w: bw, h: bh })
+      return { dx: best.dx, dy: best.dy }
     }
     return null
   }
@@ -760,7 +784,10 @@ function cachedAreaFrame(key: string, layer: L.Layer): AreaFrame | null {
 function placeAreaLabels(group: L.LayerGroup, map: L.Map, items: AreaLabelItem[]): void {
   group.clearLayers()
   const place: LabelPlacer = createLabelPlacer(map)
-  for (const { frame, name, kind } of items) {
+  // PETITES zones d'abord (spec client : toutes centrées, décalées de quelques
+  // pixels seulement en cas de voisins) : les grands noms s'insèrent autour.
+  const ordered = [...items].sort((a, b) => frameArea(a.frame) - frameArea(b.frame))
+  for (const { frame, name, kind } of ordered) {
     if (kind === 'region') {
       // RÉGIONS (spec client) : nom proportionné à la taille de la zone, mots
       // entiers remis à la ligne (jamais coupés), CENTRÉ au cœur de la région
@@ -1599,11 +1626,7 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
             }}
           >
             {/* Carte vierge : aucun fond satellite ni plan de rues (spec) */}
-            <FitBox
-              box={box}
-              nonce={fitNonce}
-              bottomPad={level === 'cities' && deptSel ? 112 : 0}
-            />
+            <FitBox box={box} nonce={fitNonce} bottomPad={level === 'cities' && deptSel ? 64 : 0} />
           </MapContainer>
         )}
         {mapError && (
@@ -1659,7 +1682,7 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
             naturellement (fondu + translation) quand on arrive sur la carte
             du département — le cadrage garde une réserve en bas pour lui. */}
         {level === 'cities' && deptSel && !loading && !error && (
-          <div className="geo-pop absolute inset-x-2 bottom-2 z-[1090] rounded-2xl border border-border bg-card/95 p-2.5 shadow-xl backdrop-blur-sm">
+          <div className="geo-pop absolute inset-x-2 bottom-2 z-[1090] rounded-2xl border border-border bg-card/95 p-2 shadow-xl backdrop-blur-sm">
             <div className="flex items-center gap-2">
               <Radar className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden />
               <span className="shrink-0 whitespace-nowrap rounded-full bg-primary-600 px-2 py-0.5 text-[11px] font-black tabular-nums text-white">
@@ -1681,7 +1704,7 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
                 disabled={!canValidate}
                 onClick={validate}
                 className={cn(
-                  'h-auto min-w-[104px] flex-1 justify-center px-5 shadow-lg transition-transform sm:flex-none sm:px-7',
+                  'h-auto min-h-[46px] min-w-[104px] flex-1 justify-center px-5 py-2.5 shadow-lg transition-transform sm:flex-none sm:px-7',
                   celebrate &&
                     'scale-105 bg-success-600 from-success-600 via-success-600 to-success-600 shadow-glow',
                 )}
@@ -1693,9 +1716,6 @@ export function RegionsMapInner({ onValidated }: { onValidated?: () => void } = 
                 {celebrate ? t('map_validated_btn') : t('map_validate')}
               </Button>
             </div>
-            <p className="mt-1 hidden text-center text-[10px] leading-snug text-fg-muted sm:line-clamp-2 sm:block">
-              {citySel ? t('map_radius_hint') : t('map_dept_actions_hint')}
-            </p>
           </div>
         )}
       </div>

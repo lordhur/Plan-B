@@ -1,14 +1,10 @@
 'use client'
 
-import { ArrowRight, LogIn, Sparkles } from 'lucide-react'
-import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useLayoutEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { useCurrentUser } from '@/lib/session'
 import { useLang } from '@/lib/i18n'
 import { syncGeoFromStorage, useLocationFilter } from '@/lib/locationFilter'
-import { Button } from '@/components/ui/button'
 import { FranceMap } from '@/components/map/FranceMap'
 import { FeedPage } from '@/components/home/FeedPage'
 
@@ -29,7 +25,6 @@ type MapPhase = 'pending' | 'shown' | 'leaving' | 'gone'
 
 export function LandingPage() {
   const { t } = useLang()
-  const { isAuthenticated, isLoading } = useCurrentUser()
   const router = useRouter()
   const pathname = usePathname()
   const [phase, setPhase] = useState<MapPhase>('pending')
@@ -84,48 +79,13 @@ export function LandingPage() {
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-var(--nav-h,4.5rem)-var(--bottom-nav-h,0px)-3rem)] max-w-5xl flex-col overflow-hidden">
-      {/* Présentation compacte */}
+      {/* Présentation compacte — SANS badge ni boutons (spec client : l'essentiel
+          d'abord, l'inscription reste accessible via la barre du haut). */}
       <section className="flex-none rounded-3xl border border-border bg-card/70 px-4 py-3 sm:px-6 sm:py-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary-600">
-              Plan B
-            </p>
-            <h1 className="mt-0.5 line-clamp-2 text-base font-extrabold tracking-tight sm:text-xl">
-              {t('landing_baseline')}
-            </h1>
-            <p className="mt-1 hidden max-w-2xl text-sm text-fg-muted sm:block">
-              {t('landing_sub')}
-            </p>
-          </div>
-          {!isLoading && (
-            <div className="flex flex-wrap gap-2">
-              {!isAuthenticated ? (
-                <>
-                  <Button asChild size="sm">
-                    <Link href="/register">
-                      <Sparkles className="h-4 w-4" aria-hidden />
-                      {t('feed_create_account')}
-                    </Link>
-                  </Button>
-                  <Button asChild variant="secondary" size="sm">
-                    <Link href="/login">
-                      <LogIn className="h-4 w-4" aria-hidden />
-                      {t('auth_login_title')}
-                    </Link>
-                  </Button>
-                </>
-              ) : (
-                <Button asChild size="sm">
-                  <Link href="/">
-                    {t('landing_enter')}
-                    <ArrowRight className="h-4 w-4" aria-hidden />
-                  </Link>
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
+        <h1 className="line-clamp-2 text-base font-extrabold tracking-tight sm:text-xl">
+          {t('landing_baseline')}
+        </h1>
+        <p className="mt-1 hidden max-w-2xl text-sm text-fg-muted sm:block">{t('landing_sub')}</p>
       </section>
 
       {/* Carte des plans — en grand, première priorité à l'écran */}
