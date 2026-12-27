@@ -239,35 +239,39 @@ nav * {
    AURORA — fond ambiant, reflets, cartes 3D
    ============================================================ */
 
-/* --- Blobs d'arrière-plan (dérive très lente) --- */
+/* --- Blobs d'arrière-plan (dérive très lente) ---
+   PERF (spec client) : les blobs sont de GRANDES couches floutées (blur 90 px).
+   Animer scale/rotation forçait le navigateur à RECALCULER le flou à chaque
+   image (saccades sur ordinateur). Désormais : translation seule (translate3d)
+   → le flou est calculé UNE fois, puis tout est compositor (GPU) : FPS au max. */
 @keyframes aurora-drift-1 {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
   33% {
-    transform: translate3d(6vw, -4vh, 0) scale(1.15);
+    transform: translate3d(4vw, -3vh, 0);
   }
   66% {
-    transform: translate3d(-4vw, 5vh, 0) scale(0.95);
+    transform: translate3d(-3vw, 4vh, 0);
   }
 }
 @keyframes aurora-drift-2 {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scale(1.05);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(-7vw, 6vh, 0) scale(0.9);
+    transform: translate3d(-5vw, 4vh, 0);
   }
 }
 @keyframes aurora-drift-3 {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scale(0.95) rotate(0deg);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(5vw, 4vh, 0) scale(1.2) rotate(12deg);
+    transform: translate3d(4vw, 3vh, 0);
   }
 }
 .aurora-blob {
@@ -276,6 +280,7 @@ nav * {
   filter: blur(90px);
   opacity: 0.5;
   will-change: transform;
+  transform: translateZ(0);
 }
 .dark .aurora-blob {
   opacity: 0.38;
@@ -1386,25 +1391,34 @@ html.is-native .mobile-tabbar > div {
    ============================================================ */
 @keyframes page-in-right {
   from {
-    transform: translateX(100%);
+    transform: translate3d(30%, 0, 0);
+    opacity: 0;
   }
   to {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
   }
 }
 @keyframes page-in-left {
   from {
-    transform: translateX(-100%);
+    transform: translate3d(-30%, 0, 0);
+    opacity: 0;
   }
   to {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
   }
 }
 .page-in-right {
+  /* PERF (spec client) : glissé RÉDUIT (30 %) + fondu — la page ne traverse
+     plus tout l'écran (moins de sur-dessin, animation 100 % compositor) et
+     `will-change` garde la couche sur le GPU le temps de l'animation. */
   animation: page-in-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 .page-in-left {
   animation: page-in-left 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 @media (prefers-reduced-motion: reduce) {
   .page-in-right,

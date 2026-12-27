@@ -3,16 +3,18 @@
 import { usePathname } from 'next/navigation'
 import { useLayoutEffect, useState } from 'react'
 
-import { Logo } from '@/components/common/Logo'
+import { Navbar } from '@/components/layout/Navbar'
 import { AuroraBackground } from '@/components/common/AuroraBackground'
 import { pageSlideState } from '@/lib/pageSlide'
 import { cn } from '@/lib/utils'
 
 /**
  * Layout des pages d'authentification — carte centrée.
- * GLISSÉ LATÉRAL (spec client) : ouvert depuis un onglet (ex. Profil non
- * connecté → Connexion), la page entre par la DROITE — comme si elle était
- * à droite de l'onglet actuel. Arrivée directe (lien) : aucune animation.
+ * (spec client) La BARRE DE NAVIGATION COMPLÈTE (logo, onglets, connexion)
+ * est affichée ici aussi : sur ordinateur, la page « Profil » non connecté
+ * (redirigée vers Connexion) garde la navigation du site.
+ * GLISSÉ LATÉRAL : ouvert depuis un onglet (ex. Profil → Connexion), la page
+ * entre par la DROITE. Arrivée directe (lien) : aucune animation.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -27,12 +29,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="relative flex min-h-screen flex-col">
       <AuroraBackground />
-      <header className="flex justify-center p-6">
-        <Logo />
-      </header>
-      {/* La barre d'onglets du bas est désormais globale (layout racine) :
-          on réserve sa hauteur pour que la carte reste cliquable. */}
-      <main className="flex flex-1 items-start justify-center px-4 pb-[calc(4rem+var(--bottom-nav-h,0px))] sm:items-center md:pb-16">
+      <Navbar />
+      {/* La barre d'onglets du bas est globale (layout racine) : on réserve sa
+          hauteur pour que la carte reste cliquable ; en haut, la hauteur réelle
+          de la Navbar est publiée dans --nav-h par la Navbar elle-même. */}
+      <main
+        className="flex flex-1 items-start justify-center px-4 pb-[calc(4rem+var(--bottom-nav-h,0px))] sm:items-center md:pb-16"
+        style={{ paddingTop: 'var(--nav-h, 4.5rem)' }}
+      >
         {/* Clé = route : Connexion ↔ Inscription rejouent le glissé. */}
         <div key={pathname} className={cn('w-full max-w-md', dir === 'right' && 'page-in-right')}>
           {children}
