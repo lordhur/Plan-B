@@ -8,6 +8,8 @@ on:
       - 'capacitor.config.json'
       - 'www/**'
       - 'public/icons/**'
+      - 'public/brand/**'
+      - 'resources/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/apk.yml'
